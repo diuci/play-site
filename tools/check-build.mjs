@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = path.join(ROOT, 'dist')
 const problems = []
-for (const rel of ['index.html', 'lost-moon/index.html', 'CNAME', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'games/lost-moon/game.html', 'games/lost-moon/js/pixel.js', 'games/lost-moon/js/scene.js', 'games/lost-moon/js/oracle-glyphs.js', 'images/lost-moon-cover.png']) {
+for (const rel of ['index.html', 'lost-moon/index.html', 'CNAME', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'games/lost-moon/game.html', 'games/lost-moon/js/pixel.js', 'games/lost-moon/js/scene.js', 'games/lost-moon/js/oracle-glyphs.js', 'games/lost-moon/audio/title.mp3', 'games/lost-moon/audio/game.mp3', 'games/lost-moon/audio/end.mp3', 'images/lost-moon-cover.png']) {
   if (!fs.existsSync(path.join(DIST, rel))) problems.push('缺少 dist/' + rel)
 }
 for (const rel of ['index.html', 'lost-moon/index.html']) {
@@ -15,5 +15,11 @@ for (const rel of ['index.html', 'lost-moon/index.html']) {
   if (!html.includes('https://play.diuci.com/')) problems.push(rel + ' 未标记 Play 本站')
 }
 if (fs.existsSync(path.join(DIST, 'CNAME')) && fs.readFileSync(path.join(DIST, 'CNAME'), 'utf8').trim() !== 'play.diuci.com') problems.push('CNAME 不是 play.diuci.com')
+const gameFile = path.join(DIST, 'games/lost-moon/game.html')
+if (fs.existsSync(gameFile)) {
+  const game = fs.readFileSync(gameFile, 'utf8')
+  if (Buffer.byteLength(game) >= 1_000_000) problems.push('游戏 HTML 仍内嵌大体积音频')
+  if (/data:audio\/mpeg;base64,/.test(game)) problems.push('游戏 HTML 包含内嵌音频')
+}
 if (problems.length) throw new Error(problems.join('\n'))
 console.log('[ok] Play 产物体检：双页面、八站外壳、游戏资源与域名文件齐备')

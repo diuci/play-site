@@ -20,6 +20,17 @@ test('首个游戏是升级版甲骨突围', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'public/games/lost-moon/js/oracle-glyphs.js')))
 })
 
+test('游戏音乐按需加载且 HTML 保持轻量', () => {
+  assert.doesNotMatch(game, /data:audio\/mpeg;base64,/)
+  assert.ok(Buffer.byteLength(game) < 1_000_000)
+  for (const name of ['title', 'game', 'end']) {
+    const file = path.join(ROOT, 'public/games/lost-moon/audio', name + '.mp3')
+    assert.ok(game.includes(`./audio/${name}.mp3`))
+    assert.ok(fs.existsSync(file))
+    assert.ok(fs.statSync(file).size > 100_000)
+  }
+})
+
 test('旧游戏站不作为运行入口', () => {
   assert.doesNotMatch(app, /moon\.diuci\.com|ink\.diuci\.com/)
   assert.doesNotMatch(game, /https:\/\/(moon|ink)\.diuci\.com/)
