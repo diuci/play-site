@@ -1,0 +1,6 @@
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--round);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:inherit}
+::selection{background:var(--wash-2)}

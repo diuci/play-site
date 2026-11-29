@@ -1,0 +1,73 @@
+name: 构建并部署游戏乐园
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: play-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出
+        uses: actions/checkout@v5
+      - name: 检出统一核心
+        uses: actions/checkout@v5
+        with:
+          repository: diuci/diuci-core
+          path: _diuci-core
+      - name: 构建统一核心
+        run: |
+          mv _diuci-core ../diuci-core
+          npm --prefix ../diuci-core ci
+          npm --prefix ../diuci-core run build
+      - name: 设置 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: 安装依赖
+        run: npm ci
+      - name: 核心与单元测试
+        run: |
+          npm run check:core
+          npm test
+          npm run typecheck
+      - name: 构建
+        run: npm run build
+      - name: 产物体检
+        run: |
+          npm run check:build
+          npm run check:seo
+      - name: 浏览器冒烟
+        run: |
+          npm run preview -- --port 4173 --host 127.0.0.1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4173/ >/dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:4173/ >/dev/null
+          npm run smoke -- --url=http://127.0.0.1:4173
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

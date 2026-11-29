@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+vendor/diuci-core/** -text
+tools/check-core.mjs -text
+tools/seo.mjs -text
