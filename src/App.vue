@@ -7,7 +7,6 @@ import MobileTabBar from '../vendor/diuci-core/components/MobileTabBar.vue'
 const isGame = location.pathname.includes('/lost-moon/')
 const frame = ref<HTMLIFrameElement | null>(null)
 const shell = ref<HTMLDivElement | null>(null)
-const footerText = '<a href="https://diuci.com/">丢词夺理 diuci.com</a> · 中文游戏与学习乐园 · 代码 MIT'
 const gameUrl = '/games/lost-moon/game.html'
 
 const gameTags = ['甲骨字弹', '像素庭院', '笔画进阶', '键盘 / 触屏']
@@ -80,7 +79,7 @@ async function fullscreen() {
         </div>
       </section>
     </main>
-    <SiteFooter current-site="play" :left-html="footerText" />
+    <SiteFooter />
     <MobileTabBar current-site="play" />
   </div>
 </template>

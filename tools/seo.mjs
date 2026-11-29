@@ -30,7 +30,7 @@ export function renderHtml(html, page) {
     { '@context': 'https://schema.org', '@type': page.schemaType, name: page.title.split(' · ')[0], description: page.description, url: page.canonical, applicationCategory: 'Game', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' } }
   ]
   const meta = `<!-- DIUCI_META_START -->\n<meta name="theme-color" content="#f4ede0" id="metaTheme">\n${renderMeta({ title: page.title, description: page.description, canonical: page.canonical, type: 'website', jsonLd })}\n<script>${THEME_BOOTSTRAP}</script>\n<!-- DIUCI_META_END -->`
-  const body = `<!-- DIUCI_BODY_START -->\n${renderHeader({ currentSite: 'play' })}\n${page.body}\n${renderFooter({ currentSite: 'play', leftHtml: '<a href="https://diuci.com/">丢词夺理 diuci.com</a> · 中文游戏与学习乐园 · 代码 MIT' })}\n${renderTabBar({ currentSite: 'play' })}\n<!-- DIUCI_BODY_END -->`.replace(/[ \t]+$/gm, '')
+  const body = `<!-- DIUCI_BODY_START -->\n${renderHeader({ currentSite: 'play' })}\n${page.body}\n${renderFooter()}\n${renderTabBar({ currentSite: 'play' })}\n<!-- DIUCI_BODY_END -->`.replace(/[ \t]+$/gm, '')
   html = replaceBlock(html, '<!-- DIUCI_META_START -->', '<!-- DIUCI_META_END -->', meta)
   html = replaceBlock(html, '<!-- DIUCI_BODY_START -->', '<!-- DIUCI_BODY_END -->', body)
   return html.replace('<!-- DIUCI_META -->', meta).replace('<!-- DIUCI_BODY -->', body)
