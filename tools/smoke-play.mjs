@@ -3,9 +3,14 @@ import puppeteer from 'puppeteer-core'
 
 const base = (process.argv.find(arg => arg.startsWith('--url=')) || '--url=http://127.0.0.1:4173').slice(6).replace(/\/$/, '')
 const chrome = [
+  process.env.CHROME_PATH,
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
-].find(file => fs.existsSync(file))
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser'
+].filter(Boolean).find(file => fs.existsSync(file))
 if (!chrome) throw new Error('找不到 Chrome/Edge')
 const browser = await puppeteer.launch({ executablePath: chrome, headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] })
 const problems = []
