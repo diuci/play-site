@@ -112,12 +112,14 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
 #skillBtns .cd{display:block;font-size:11px;color:#ffe6a8}
 #skillBtns button.cooling{opacity:.6}
 @media(pointer:coarse),(max-width:600px){
-  #moveBtn{display:block;position:fixed;left:20px;bottom:104px;width:108px;height:108px;border-radius:50%;background:radial-gradient(circle,rgba(46,34,68,.62),rgba(20,14,30,.76));border:2px solid rgba(255,209,102,.5);z-index:8;touch-action:none}
-  #moveKnob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffe6a8,#ffd166);border:2px solid #fff6d8;box-shadow:0 0 14px rgba(255,209,102,.5);pointer-events:none}
-  #atkBtn{display:flex;position:fixed;right:20px;bottom:112px;width:82px;height:82px;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffb3c1,#ff6b8a);border:3px solid #ffd166;color:#fff;font-family:inherit;font-weight:700;font-size:16px;letter-spacing:2px;z-index:8;touch-action:none;box-shadow:0 4px 0 #8a1f3c,0 0 18px rgba(255,107,138,.5)}
+  #moveBtn{display:block;position:fixed;left:16px;bottom:96px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,rgba(46,34,68,.62),rgba(20,14,30,.76));border:2px solid rgba(255,209,102,.5);z-index:8;touch-action:none}
+  #moveKnob{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffe6a8,#ffd166);border:2px solid #fff6d8;box-shadow:0 0 14px rgba(255,209,102,.5);pointer-events:none}
+  #atkBtn{display:flex;position:fixed;right:16px;bottom:96px;width:76px;height:76px;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffb3c1,#ff6b8a);border:3px solid #ffd166;color:#fff;font-family:inherit;font-weight:700;font-size:15px;letter-spacing:2px;z-index:8;touch-action:none;box-shadow:0 4px 0 #8a1f3c,0 0 18px rgba(255,107,138,.5)}
   #atkBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1f3c}
-  #touchPause{display:block;position:fixed;right:16px;top:16px;z-index:9;padding:9px 14px;border:1px solid rgba(255,209,102,.5);border-radius:18px;background:rgba(18,14,28,.78);color:#ffd166;font-family:inherit;font-weight:600;font-size:13px}
-  #skillBtns{display:flex;position:fixed;right:112px;bottom:18px;flex-direction:column;gap:7px;z-index:8}
+  #touchPause{display:block;position:fixed;right:12px;top:12px;z-index:9;padding:8px 12px;border:1px solid rgba(255,209,102,.5);border-radius:18px;background:rgba(18,14,28,.78);color:#ffd166;font-family:inherit;font-weight:600;font-size:12px}
+  #muteBtn{left:12px;right:auto;top:12px;padding:7px 10px;font-size:12px}
+  #skillBtns{display:flex;position:fixed;right:12px;bottom:188px;flex-direction:column;gap:6px;z-index:8}
+  #skillBtns button{width:64px;padding:6px 2px;font-size:11px}
 }
 </style>
 </head>
@@ -277,6 +279,11 @@ const ETYPES = {
 const ETYPE_COLORS = {tri:COL.tri, sqr:COL.sqr, dart:'#ff4757', snow:'#4fc3f7', heavy:'#78909c', splitter:'#ba68c8', railgun:'#ff5252', sweeper:'#ff8a65'};
 
 const ORACLE_GLYPHS=(window.MOON_ORACLE_GLYPHS||[]).filter(g=>Array.isArray(g.paths)&&g.paths.length);
+const GLYPH_BY_CHAR=new Map(ORACLE_GLYPHS.map(g=>[g.char,g]));
+function glyphByChar(ch){return GLYPH_BY_CHAR.get(ch)||ORACLE_GLYPHS[0];}
+/* 敌人与敌弹也用字，和玩家字弹形成同一套视觉语言 */
+const ENEMY_GLYPH={tri:'人',sqr:'口',dart:'戈',snow:'云',heavy:'甲',splitter:'分',railgun:'雷',sweeper:'大'};
+const ENEMY_SHOT_GLYPH={fast:'戈',std:'火'};
 const GLYPH_TIERS=[
   {name:'启字',max:4,color:'#7fe6ff'},
   {name:'识字',max:7,color:'#ffd166'},
@@ -347,25 +354,15 @@ function glyphSprite(glyph,tier,fx,size){
   g.scale(q,q);
   const cx=size/2,cy=size/2,r=size*0.45;
   const tierColor=GLYPH_TIERS[tier]?GLYPH_TIERS[tier].color:'#ffffff';
+  /* 不要圆盘、不要底：一个字就是一个字。暗描边 + 光晕保证在暗背景下清楚。 */
   g.save();
-  g.globalAlpha=0.2+Math.min(0.28,(glyph.strokes||1)*0.018);
-  g.fillStyle=fx.color;g.beginPath();g.arc(cx,cy,r*1.2,0,Math.PI*2);g.fill();
+  g.globalAlpha=0.8;
+  drawOracleGlyph(g,glyph,size*1.06,'#07050c');
   g.restore();
-  g.fillStyle='rgba(8,5,14,0.94)';
-  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();
-  g.strokeStyle=tierColor;g.lineWidth=1.6;
-  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.stroke();
-  g.strokeStyle=fx.color;g.lineWidth=1.2;g.globalAlpha=0.85;
-  g.beginPath();g.arc(cx,cy,r*0.78,0,Math.PI*2);g.stroke();
-  g.globalAlpha=1;
-  drawOracleGlyph(g,glyph,size*0.62,tierColor);
-  /* 每个笔画一点小刻度，复杂字看起来更“重” */
-  const pips=Math.min(12,glyph.strokes||1);
-  g.fillStyle=fx.color;
-  for(let i=0;i<pips;i++){
-    const a=-Math.PI/2+i*Math.PI*2/12;
-    g.beginPath();g.arc(cx+Math.cos(a)*r*1.05,cy+Math.sin(a)*r*1.05,Math.max(0.9,size*0.018),0,Math.PI*2);g.fill();
-  }
+  g.save();
+  g.shadowColor=fx.color;g.shadowBlur=size*0.16;
+  drawOracleGlyph(g,glyph,size*0.88,tierColor);
+  g.restore();
   glyphSprites.set(key,c);
   return c;
 }
@@ -703,6 +700,11 @@ function clampCamera(){
   CAM.scale=clamp(CAM.scale,CAM_STEPS[0],CAM_STEPS[CAM_STEPS.length-1]);
   CAM.x=Math.round(clamp(CAM.x,0,Math.max(0,MAP_W-viewW())));
   CAM.y=Math.round(clamp(CAM.y,0,Math.max(0,MAP_H-viewH())));
+  /* 缩小到全景档时把场景钉在中央：玩家横向移动不再带着镜头晃 */
+  if(CAM.scale<=CAM_STEPS[0]){
+    CAM.x=Math.round((MAP_W-viewW())/2);
+    CAM.y=Math.round((MAP_H-viewH())/2);
+  }
 }
 function syncMouseWorld(){
   const p=screenToWorld(pointerScreen.x,pointerScreen.y);
@@ -716,7 +718,7 @@ function zoomAt(scale,sx,sy){
   clampCamera();syncMouseWorld();
 }
 function followCamera(){
-  if(!G.player)return;
+  if(!G.player||CAM.scale<=CAM_STEPS[0])return; /* 全景档场景固定 */
   const vw=viewW(),vh=viewH(),mX=vw*0.2,mY=vh*0.2;
   const sx=G.player.x-CAM.x,sy=G.player.y-CAM.y;
   if(sx<mX)CAM.x=G.player.x-mX;
@@ -2947,16 +2949,13 @@ function renderEnemies(){
         ctx.strokeStyle='rgba(255,60,60,'+(0.35+0.45*flash)+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*800,Math.sin(a)*800);ctx.stroke();
         ctx.fillStyle='rgba(255,80,80,'+(0.5+0.5*flash)+')';ctx.beginPath();ctx.arc(Math.cos(a)*(e.r+8),Math.sin(a)*(e.r+8),4,0,Math.PI*2);ctx.fill();
       }
-      glowFill(col,e.r,0.18);
-      const frames=window.PX&&PX.MOB&&PX.MOB[mobMap[e.type]];
-      const sprite=frames&&frames[Math.floor(G.t*7+e.anim*3)%2];
-      if(sprite){
-        const sz=e.type==='heavy'?e.r*3.4:e.r*3;
-        if((e.vx||0)<0)ctx.scale(-1,1);
-        ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-sz/2,-sz/2,sz,sz);ctx.imageSmoothingEnabled=true;
-      }else{
-        ctx.rotate(e.rot);ctx.fillStyle=col;enemyPath(e);ctx.fill();
-      }
+      /* 敌人本身也是字：不同兵种对应不同甲骨字，和玩家字弹同一套语言 */
+      if(!e.glyph)e.glyph=glyphByChar(ENEMY_GLYPH[e.type]||'人');
+      const sz=e.type==='heavy'?e.r*3.2:e.r*2.9;
+      ctx.save();
+      ctx.shadowColor=col;ctx.shadowBlur=10;
+      drawOracleGlyph(ctx,e.glyph,sz,col);
+      ctx.restore();
       if(e.type==='sqr'||e.type==='heavy'){
         const w=e.r*2,h=3.5,frac=e.hp/e.maxHp;
         ctx.fillStyle='rgba(255,255,255,0.15)';ctx.fillRect(-w/2,-e.r-12,w,h);
@@ -3097,38 +3096,34 @@ function makeBulletSprites(){
   });
 }
 function renderBullets(){
-  if(!bulletSprites)makeBulletSprites();
   ctx.save();
-  ctx.globalCompositeOperation='lighter';
+  ctx.globalCompositeOperation='source-over';
   for(const b of G.bullets){
-    if(b.team==='player'&&b.glyph){
-      const fx=b.glyphEffect||GLYPH_EFFECTS.arcane;
-      const sz=b.kind==='main'?64:54;
-      const sp=glyphSprite(b.glyph,b.glyphTier||0,fx,sz);
-      const a=Math.atan2(b.vy,b.vx);
-      ctx.save();ctx.translate(b.x,b.y);
-      ctx.globalCompositeOperation='source-over';
-      /* 字保持正立，方向用一笔拖尾表示，甲骨字形才看得清 */
-      ctx.strokeStyle=fx.color;ctx.globalAlpha=0.55;ctx.lineWidth=2.2;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(-Math.cos(a)*sz*0.24,-Math.sin(a)*sz*0.24);
-      ctx.lineTo(-Math.cos(a)*sz*0.58,-Math.sin(a)*sz*0.58);ctx.stroke();
-      ctx.globalAlpha=1;
-      ctx.drawImage(sp,-sz/2,-sz/2,sz,sz);
-      ctx.restore();
-      continue;
+    let fx,sz,tier=0;
+    if(b.team==='player'){
+      fx=b.glyphEffect||GLYPH_EFFECTS.arcane;
+      sz=b.kind==='main'?64:54;
+      tier=b.glyphTier||0;
+    }else{
+      /* 敌弹第一次绘制时认领自己的字，之后固定不变 */
+      if(!b.glyph){
+        b.glyph=glyphByChar(b.kind==='fast'?ENEMY_SHOT_GLYPH.fast:ENEMY_SHOT_GLYPH.std);
+        b.glyphEffect={key:'enemy',color:b.color||'#ff6b8a'};
+      }
+      fx=b.glyphEffect;
+      sz=b.kind==='fast'?48:44;
     }
-    const key=b.kind==='auto'?'auto':(b.kind==='main'?'main':(b.kind==='storm'?'storm':(b.kind==='fast'?'fast':'std')));
-    const sp=bulletSprites[key];
-    const sz=sp.width/2;
-    ctx.drawImage(sp,b.x-sz/2,b.y-sz/2,sz,sz);
-    if(b.kind==='fast'){
-      ctx.strokeStyle='rgba(231,76,60,0.7)';
-      ctx.lineWidth=2;
-      ctx.beginPath();
-      ctx.moveTo(b.x-b.vx*0.025,b.y-b.vy*0.025);
-      ctx.lineTo(b.x,b.y);
-      ctx.stroke();
-    }
+    if(!b.glyph)continue;
+    const sp=glyphSprite(b.glyph,tier,fx,sz);
+    const a=Math.atan2(b.vy,b.vx);
+    ctx.save();ctx.translate(b.x,b.y);
+    ctx.strokeStyle=fx.color;ctx.globalAlpha=b.team==='player'?0.5:0.34;
+    ctx.lineWidth=b.team==='player'?2.2:1.8;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-Math.cos(a)*sz*0.22,-Math.sin(a)*sz*0.22);
+    ctx.lineTo(-Math.cos(a)*sz*0.55,-Math.sin(a)*sz*0.55);ctx.stroke();
+    ctx.globalAlpha=1;
+    ctx.drawImage(sp,-sz/2,-sz/2,sz,sz);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -3527,15 +3522,17 @@ function renderFirepower(){
   ctx.fillText(s,16,72);
 }
 function renderUI(){
-  ctx.font='16px "Courier New",monospace';
+  const compact=W<=600;
+  const top=compact?56:12;
+  ctx.font=(compact?'14px':'16px')+' "Courier New",monospace';
   ctx.textAlign='right';ctx.textBaseline='top';
   ctx.fillStyle='rgba(255,255,255,0.9)';
-  ctx.fillText('得分: '+String(G.score).padStart(6,'0'),W-16,12);
-  ctx.fillText('击杀: '+String(G.kills).padStart(3,'0'),W-16,34);
+  ctx.fillText('得分: '+String(G.score).padStart(6,'0'),W-12,top);
+  ctx.fillText('击杀: '+String(G.kills).padStart(3,'0'),W-12,top+22);
   /* 右侧狂潮波次计数器 */
-  ctx.font='14px "Courier New",monospace';
+  ctx.font=(compact?'12px':'14px')+' "Courier New",monospace';
   ctx.fillStyle=G.rush?'rgba(255,120,60,'+(0.7+0.3*Math.sin(G.t*8))+')':'rgba(255,140,80,0.85)';
-  ctx.fillText('狂潮 第'+(G.rushCount+1)+'波'+(G.rush?' 强度×'+G.rush.intensity:''),W-16,56);
+  ctx.fillText('狂潮 第'+(G.rushCount+1)+'波'+(G.rush?' 强度×'+G.rush.intensity:''),W-12,top+44);
   ctx.textAlign='left';
   renderBuffs();
   renderFirepower();
@@ -3545,6 +3542,15 @@ function renderUI(){
 function renderStatusBar(){
   const p=G.player;
   if(p.dead)return;
+  if(W<=600){
+    /* 手机端底部留给摇杆与技能，状态压成左上角一行 */
+    ctx.font='12px "Courier New",monospace';
+    ctx.textAlign='left';ctx.textBaseline='top';
+    ctx.fillStyle='rgba(255,230,168,0.92)';
+    ctx.fillText('命×'+G.lives+'  护'+p.shields+'/'+p.maxShields+'  字·'+GLYPH_TIERS[glyphTier()].name,12,92);
+    ctx.textAlign='center';
+    return;
+  }
   const pw=Math.min(960,W-60),ph=78,x=(W-pw)/2,y=H-ph-8;
   /* 面板（半透明，可透视后方敌军） */
   ctx.fillStyle='rgba(6,12,24,0.55)';

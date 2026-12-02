@@ -25,7 +25,7 @@ async function fullscreen() {
 </script>
 
 <template>
-  <div class="play-shell">
+  <div class="play-shell" :class="{ 'on-game': isGame }">
     <SiteHeader current-site="play" />
     <main class="dc-page-in play-main">
       <section v-if="!isGame" class="play-hero dc-container">
@@ -119,6 +119,9 @@ async function fullscreen() {
 .game-frame{display:block;width:100%;height:calc(100dvh - 210px);min-height:min(520px,calc(100dvh - 120px));border:0;border-radius:20px;background:#0b0810}
 .game-frame-wrap:fullscreen{width:100vw;height:100vh;padding:0;background:#0b0810}
 .game-frame-wrap:fullscreen .game-frame{width:100%;height:100%;border-radius:0}
+.play-shell.on-game .game-info{display:none}
+.play-shell.on-game .game-heading{padding-block:12px}
+.play-shell.on-game .game-frame{height:calc(100dvh - 168px);min-height:min(560px,calc(100dvh - 120px))}
 .is-playing .game-info{padding-top:16px}
 @media(max-width:768px){
   .play-hero{grid-template-columns:1fr;padding-block:24px 16px}
@@ -135,5 +138,8 @@ async function fullscreen() {
   .game-facts b{font-size:23px}
   .game-frame-wrap{padding:6px}
   .game-frame{height:calc(100dvh - 190px);min-height:min(500px,calc(100dvh - 110px));border-radius:16px}
+  .play-shell.on-game .game-heading{display:none}
+  .play-shell.on-game .game-frame-wrap{padding:0}
+  .play-shell.on-game .game-frame{height:calc(100dvh - 120px);min-height:0;border-radius:0}
 }
 </style>
