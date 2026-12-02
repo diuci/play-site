@@ -116,7 +116,7 @@ async function fullscreen() {
 .game-facts b{font-family:var(--round);font-size:26px;color:var(--cinnabar)}
 .game-facts span{color:var(--ink-faint);font-size:13px}
 .game-frame-wrap{background:#0b0810;padding:10px}
-.game-frame{display:block;width:100%;height:clamp(540px,calc(100dvh - 210px),880px);border:0;border-radius:20px;background:#0b0810}
+.game-frame{display:block;width:100%;height:calc(100dvh - 210px);min-height:min(520px,calc(100dvh - 120px));border:0;border-radius:20px;background:#0b0810}
 .game-frame-wrap:fullscreen{width:100vw;height:100vh;padding:0;background:#0b0810}
 .game-frame-wrap:fullscreen .game-frame{width:100%;height:100%;border-radius:0}
 .is-playing .game-info{padding-top:16px}
@@ -134,6 +134,6 @@ async function fullscreen() {
   .game-facts div{flex-direction:column;gap:2px}
   .game-facts b{font-size:23px}
   .game-frame-wrap{padding:6px}
-  .game-frame{height:calc(100dvh - 190px);min-height:500px;border-radius:16px}
+  .game-frame{height:calc(100dvh - 190px);min-height:min(500px,calc(100dvh - 110px));border-radius:16px}
 }
 </style>

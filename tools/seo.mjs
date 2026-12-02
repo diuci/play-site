@@ -17,7 +17,7 @@ const pages = [
     rel: 'lost-moon/index.html', title: '遗失月冕：甲骨突围 | 丢词夺理游戏乐园',
     description: '发射甲骨字弹，守住月冕庭院。字弹随战局从少笔画字进阶为复杂甲骨文，并可选择字形、字义相关的永久强化。',
     canonical: 'https://play.diuci.com/lost-moon/', schemaType: 'Game',
-    body: '<main class="dc-page-in"><section class="seo-shell"><h1>遗失月冕：甲骨突围</h1><p>发射甲骨字弹，守住月冕庭院。字越复杂，火力越强。</p><section><h2>玩法</h2><p>鼠标移动、左键发射、右键闪现、空格释放雷纹炸弹；移动端可使用虚拟摇杆与字弹按钮。</p></section><iframe src="/games/lost-moon/game.html" title="遗失月冕：甲骨突围" style="width:100%;height:600px;border:0"></iframe></section></main>'
+    body: '<main class="dc-page-in"><section class="seo-shell"><h1>遗失月冕：甲骨突围</h1><p>发射甲骨字弹，守住月冕庭院。字越复杂，火力越强。</p><section><h2>玩法</h2><p>鼠标移动、左键发射、右键闪现、空格释放雷纹炸弹；移动端可使用虚拟摇杆与字弹按钮。</p></section><iframe src="/games/lost-moon/game.html" title="遗失月冕：甲骨突围" style="display:block;width:100%;height:calc(100dvh - 220px);min-height:min(520px,calc(100dvh - 130px));border:0;border-radius:16px;background:#0b0810"></iframe></section></main>'
   }
 ]
 function replaceBlock(html, start, end, value) {
