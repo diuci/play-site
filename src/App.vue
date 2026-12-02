@@ -139,7 +139,12 @@ async function fullscreen() {
   .game-frame-wrap{padding:6px}
   .game-frame{height:calc(100dvh - 190px);min-height:min(500px,calc(100dvh - 110px));border-radius:16px}
   .play-shell.on-game .game-heading{display:none}
-  .play-shell.on-game .game-frame-wrap{padding:0}
-  .play-shell.on-game .game-frame{height:calc(100dvh - 120px);min-height:0;border-radius:0}
+  .play-shell.on-game .game-frame-wrap{position:fixed;inset:0;z-index:10000;padding:0}
+  .play-shell.on-game .game-frame{height:100dvh;min-height:0;border-radius:0}
+}
+@media(max-height:520px){
+  .play-shell.on-game .game-heading{display:none}
+  .play-shell.on-game .game-frame-wrap{position:fixed;inset:0;z-index:10000;padding:0}
+  .play-shell.on-game .game-frame{height:100dvh;min-height:0;border-radius:0}
 }
 </style>

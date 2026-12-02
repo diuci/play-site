@@ -121,6 +121,24 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
   #skillBtns{display:flex;position:fixed;right:12px;bottom:188px;flex-direction:column;gap:6px;z-index:8}
   #skillBtns button{width:64px;padding:6px 2px;font-size:11px}
 }
+/* 矮屏（平板横屏 / 手机横屏）：菜单压到一屏内，开始按钮永远可见 */
+@media(max-height:700px){
+  .menu-panel{padding-top:12px;padding-bottom:14px;max-height:96vh}
+  .menu-panel .logo{width:52px;height:52px;margin:0 auto 4px}
+  .menu-panel h1{font-size:32px;letter-spacing:8px}
+  .menu-panel .title-sub{font-size:16px;letter-spacing:8px}
+  .menu-tips{display:none}
+  .controls{line-height:1.6;margin-bottom:10px}
+  .btn-big{padding:10px 34px;font-size:18px}
+}
+@media(max-height:520px){
+  .menu-panel{padding:8px 14px;max-height:100vh}
+  .menu-panel .logo,.menu-panel .title-sub,.menu-panel .divider,.menu-panel .best,.menu-panel .vol-row{display:none}
+  .menu-panel h1{font-size:24px;letter-spacing:5px;margin:0}
+  .controls{display:none}
+  .diff-row{margin:4px 0}
+  .btn-big{margin-top:4px;padding:8px 26px;font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -344,11 +362,12 @@ function glyphPower(glyph,tier,p,fx){
 /* 字形精灵缓存：每个字只在首次出现时绘制一次，之后整帧只做 drawImage。 */
 const glyphSprites=new Map();
 function glyphSprite(glyph,tier,fx,size){
-  const key=glyph.id+'|'+tier+'|'+fx.key+'|'+size;
+  /* 精灵分辨率跟随相机倍率，连续放大时不糊；限 2–4 倍避免缓存膨胀 */
+  const q=clamp(Math.ceil(CAM.scale*2),2,4);
+  const key=glyph.id+'|'+tier+'|'+fx.key+'|'+size+'|'+q;
   const cached=glyphSprites.get(key);
   if(cached)return cached;
   const c=document.createElement('canvas');
-  const q=2;
   c.width=c.height=Math.ceil(size*q);
   const g=c.getContext('2d');
   g.scale(q,q);
@@ -679,10 +698,11 @@ function setName(n){try{localStorage.setItem(NAME_KEY,n);}catch(e){}}
 const canvas=$('game');
 const ctx=canvas.getContext('2d');
 let W=0,H=0,DPR=1;
-/* 世界尺寸与相机：世界坐标固定，W/H 只表示视口（屏幕）像素 */
-let MAP_W=0,MAP_H=0;
+/* 世界与屏幕解耦：世界尺寸固定，任何设备只改相机视口，玩法不变。
+   缩放是连续的，不再只有 0.5 / 1 / 2 三档。 */
+const MAP_W=2400,MAP_H=1600;
+const MAX_SCALE=3;
 const CAM={scale:1,x:0,y:0};
-const CAM_STEPS=[0.5,1,2];
 const pointerScreen={x:window.innerWidth/2,y:window.innerHeight/2};
 const pointers=new Map();
 let pinch=null;
@@ -695,15 +715,18 @@ function viewCenter(){return {x:CAM.x+viewW()/2,y:CAM.y+viewH()/2};}
 function viewBounds(){return {left:CAM.x,top:CAM.y,right:CAM.x+viewW(),bottom:CAM.y+viewH()};}
 function worldToScreen(x,y){return {x:Math.round((x-CAM.x)*CAM.scale),y:Math.round((y-CAM.y)*CAM.scale)};}
 function screenToWorld(x,y){return {x:x/CAM.scale+CAM.x,y:y/CAM.scale+CAM.y};}
-function clampScale(s){return clamp(CAM_STEPS.reduce((a,b)=>Math.abs(b-s)<Math.abs(a-s)?b:a,CAM_STEPS[0]),CAM_STEPS[0],CAM_STEPS[CAM_STEPS.length-1]);}
+/* 最小缩放由视口决定：世界始终盖满屏幕，不会露边；超宽/超高屏也成立。 */
+function minScale(){return Math.max(0.28,W/MAP_W,H/MAP_H);}
+function clampScale(s){return clamp(s,minScale(),MAX_SCALE);}
+function isOverview(){return CAM.scale<=minScale()*1.02;}
 function clampCamera(){
-  CAM.scale=clamp(CAM.scale,CAM_STEPS[0],CAM_STEPS[CAM_STEPS.length-1]);
+  CAM.scale=clampScale(CAM.scale);
   CAM.x=Math.round(clamp(CAM.x,0,Math.max(0,MAP_W-viewW())));
   CAM.y=Math.round(clamp(CAM.y,0,Math.max(0,MAP_H-viewH())));
-  /* 缩小到全景档时把场景钉在中央：玩家横向移动不再带着镜头晃 */
-  if(CAM.scale<=CAM_STEPS[0]){
-    CAM.x=Math.round((MAP_W-viewW())/2);
-    CAM.y=Math.round((MAP_H-viewH())/2);
+  /* 全景档把场景钉在正中，避免左右移动时镜头晃动 */
+  if(isOverview()){
+    CAM.x=Math.round(Math.max(0,(MAP_W-viewW())/2));
+    CAM.y=Math.round(Math.max(0,(MAP_H-viewH())/2));
   }
 }
 function syncMouseWorld(){
@@ -718,7 +741,7 @@ function zoomAt(scale,sx,sy){
   clampCamera();syncMouseWorld();
 }
 function followCamera(){
-  if(!G.player||CAM.scale<=CAM_STEPS[0])return; /* 全景档场景固定 */
+  if(!G.player||isOverview())return; /* 全景档场景固定 */
   const vw=viewW(),vh=viewH(),mX=vw*0.2,mY=vh*0.2;
   const sx=G.player.x-CAM.x,sy=G.player.y-CAM.y;
   if(sx<mX)CAM.x=G.player.x-mX;
@@ -791,10 +814,11 @@ function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
   W=Math.max(1,window.innerWidth||canvas.clientWidth);
   H=Math.max(1,window.innerHeight||canvas.clientHeight);
-  MAP_W=Math.max(W*2.2,1280);MAP_H=Math.max(H*2.2,800);
+  /* MAP_W/MAP_H 是固定世界常量，不随屏幕尺寸变化 */
   canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
   canvas.style.width='100%';canvas.style.height='100%';
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   pointerScreen.x=clamp(pointerScreen.x,0,W);pointerScreen.y=clamp(pointerScreen.y,0,H);
   clampCamera();syncMouseWorld();makeVignette();layoutButtons();
 }
@@ -3899,9 +3923,10 @@ window.addEventListener('blur',()=>{G.keys={};G.touchAx={x:0,y:0};G.player&&(G.p
 /* ------------------------------ 相机手势 ------------------------------ */
 canvas.addEventListener('wheel',e=>{
   e.preventDefault();
-  const idx=CAM_STEPS.indexOf(CAM.scale);
-  const next=CAM_STEPS[clamp((idx<0?1:idx)+(e.deltaY<0?1:-1),0,CAM_STEPS.length-1)];
-  zoomAt(next,e.clientX,e.clientY);
+  /* 连续缩放：每一格滚轮都是平滑倍率，没有跳档 */
+  const step=e.deltaMode===1?16:e.deltaMode===2?W:1;
+  const factor=Math.exp(-e.deltaY*step*0.0014);
+  zoomAt(CAM.scale*factor,e.clientX,e.clientY);
 },{passive:false});
 canvas.addEventListener('pointerdown',e=>{
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
