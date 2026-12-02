@@ -117,6 +117,8 @@ async function fullscreen() {
 .game-facts span{color:var(--ink-faint);font-size:13px}
 .game-frame-wrap{background:#0b0810;padding:10px}
 .game-frame{display:block;width:100%;height:clamp(540px,calc(100dvh - 210px),880px);border:0;border-radius:20px;background:#0b0810}
+.game-frame-wrap:fullscreen{width:100vw;height:100vh;padding:0;background:#0b0810}
+.game-frame-wrap:fullscreen .game-frame{width:100%;height:100%;border-radius:0}
 .is-playing .game-info{padding-top:16px}
 @media(max-width:768px){
   .play-hero{grid-template-columns:1fr;padding-block:24px 16px}
