@@ -28,9 +28,21 @@
   .btn.ghost:hover{color:#fff;border-color:#00bfff;transform:none}
   .best{margin-top:16px;font-size:14px;color:rgba(255,255,255,0.6)}
   .best b{color:#ffd700;font-size:18px}
+  /* 元进度展示：菜单章节/成就/铭刻，结算附加信息 */
+  .menu-meta,.go-meta{margin-top:10px;font-size:12px;line-height:1.7;color:rgba(255,255,255,0.65);text-align:left}
+  .menu-meta .mm-row,.go-meta .go-meta-row{display:flex;gap:8px;align-items:baseline}
+  .menu-meta .mm-label{color:rgba(255,209,102,0.8);flex-shrink:0}
+  .go-meta{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)}
+  .go-inscribe{margin-top:10px;font-size:13px;color:rgba(255,255,255,0.75)}
+  .go-inscribe .btn{font-size:13px;padding:7px 16px;margin-top:6px}
   .vol-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;
     font-size:13px;color:rgba(255,255,255,0.7)}
   .vol-row input[type=range]{width:160px;accent-color:#00bfff;cursor:pointer}
+  .a11y-row{flex-wrap:wrap;gap:14px;font-size:12px}
+  .a11y-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .a11y-row input[type=checkbox]{accent-color:#ffd166;cursor:pointer}
+  /* 屏幕阅读器专用（视觉隐藏） */
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* ---------- 游戏封面（主菜单） ---------- */
   #menu-screen{background:rgba(5,8,16,0.30)} /* 提亮，露出后方演示战斗 */
   .menu-panel{background:linear-gradient(165deg,rgba(12,24,48,0.82),rgba(6,12,26,0.86) 55%,rgba(10,20,42,0.82));
@@ -112,13 +124,13 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
 #skillBtns .cd{display:block;font-size:11px;color:#ffe6a8}
 #skillBtns button.cooling{opacity:.6}
 @media(pointer:coarse),(max-width:600px){
-  #moveBtn{display:block;position:fixed;left:16px;bottom:96px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,rgba(46,34,68,.62),rgba(20,14,30,.76));border:2px solid rgba(255,209,102,.5);z-index:8;touch-action:none}
+  #moveBtn{display:block;position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,rgba(46,34,68,.62),rgba(20,14,30,.76));border:2px solid rgba(255,209,102,.5);z-index:8;touch-action:none}
   #moveKnob{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffe6a8,#ffd166);border:2px solid #fff6d8;box-shadow:0 0 14px rgba(255,209,102,.5);pointer-events:none}
-  #atkBtn{display:flex;position:fixed;right:16px;bottom:96px;width:76px;height:76px;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffb3c1,#ff6b8a);border:3px solid #ffd166;color:#fff;font-family:inherit;font-weight:700;font-size:15px;letter-spacing:2px;z-index:8;touch-action:none;box-shadow:0 4px 0 #8a1f3c,0 0 18px rgba(255,107,138,.5)}
+  #atkBtn{display:flex;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:76px;height:76px;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffb3c1,#ff6b8a);border:3px solid #ffd166;color:#fff;font-family:inherit;font-weight:700;font-size:15px;letter-spacing:2px;z-index:8;touch-action:none;box-shadow:0 4px 0 #8a1f3c,0 0 18px rgba(255,107,138,.5)}
   #atkBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1f3c}
-  #touchPause{display:block;position:fixed;right:12px;top:12px;z-index:9;padding:8px 12px;border:1px solid rgba(255,209,102,.5);border-radius:18px;background:rgba(18,14,28,.78);color:#ffd166;font-family:inherit;font-weight:600;font-size:12px}
-  #muteBtn{left:12px;right:auto;top:12px;padding:7px 10px;font-size:12px}
-  #skillBtns{display:flex;position:fixed;right:12px;bottom:188px;flex-direction:column;gap:6px;z-index:8}
+  #touchPause{display:block;position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:9;padding:8px 12px;border:1px solid rgba(255,209,102,.5);border-radius:18px;background:rgba(18,14,28,.78);color:#ffd166;font-family:inherit;font-weight:600;font-size:12px}
+  #muteBtn{left:calc(12px + env(safe-area-inset-left,0px));right:auto;top:calc(12px + env(safe-area-inset-top,0px));padding:7px 10px;font-size:12px}
+  #skillBtns{display:flex;position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(188px + env(safe-area-inset-bottom,0px));flex-direction:column;gap:6px;z-index:8}
   #skillBtns button{width:64px;padding:6px 2px;font-size:11px}
 }
 /* 矮屏（平板横屏 / 手机横屏）：菜单压到一屏内，开始按钮永远可见 */
@@ -188,7 +200,13 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
       音乐音量
       <input type="range" id="bgm-slider" min="0" max="100" value="40">
     </div>
+    <div class="vol-row a11y-row">
+      <label><input type="checkbox" id="cb-colorblind"> 色盲辅助（字义加形状标识）</label>
+      <label><input type="checkbox" id="cb-reduce-motion"> 减少动态效果</label>
+    </div>
     <div class="best">历史最高&nbsp;&nbsp;<b id="best-score">0</b></div>
+    <div id="menu-meta" class="menu-meta"></div>
+    <div id="a11y-live" aria-live="polite" class="sr-only"></div>
     <div class="menu-tips">
       <div class="tips-label">💡 作战提示</div>
       <div id="menu-tips">字弹会随战局从少笔画字逐步进阶为复杂甲骨文</div>
@@ -214,6 +232,8 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
     </div>
     <div class="go-stats-title">本局击毁</div>
     <table class="stat-table" id="go-stats"></table>
+    <div id="go-meta" class="go-meta"></div>
+    <div id="go-inscribe" class="go-inscribe"></div>
     <div class="name-row">
       玩家名&nbsp;<input id="score-name" maxlength="8" autocomplete="off">
       <button class="btn ghost" id="btn-save" style="font-size:13px;padding:6px 14px">保存</button>
@@ -269,7 +289,7 @@ const TUNE = {
   burstCost:300, burstMax:5000, shardPerAmmo:2, stormRing:20,
   protrude:50, gridSpacing:40
 };
-const CAPS = { particles:600, enemies:480, bullets:400, powerups:24 };
+const CAPS = { particles:350, enemies:480, bullets:400, powerups:24 };
 /* 难度配置：命数/炸弹之外，spawn 缩放刷怪间隔、ramp 缩放加速、wave 缩放波次间隔 */
 const DIFFICULTY={
   easy:  {name:'启字',lives:5,bombs:5,color:'#8ce36b',spawn:0.75,ramp:0.65,wave:1.3},
@@ -295,6 +315,22 @@ const ETYPES = {
   sweeper: {name:'贯穿者', sides:5, hp:8, speed:430, r:24, score:500, drop:0.20, shoot:null},
 };
 const ETYPE_COLORS = {tri:COL.tri, sqr:COL.sqr, dart:'#ff4757', snow:'#4fc3f7', heavy:'#78909c', splitter:'#ba68c8', railgun:'#ff5252', sweeper:'#ff8a65'};
+/* 同字异色变体：同一兵种随机认领色相偏移，丰富战场视觉而不破坏平衡 */
+const ETYPE_VARIANTS = {
+  tri:['#F39C12','#e67e22','#f5b041','#d35400'],
+  sqr:['#E67E22','#ca6f1e','#eb984e','#a04000'],
+  dart:['#ff4757','#ff6b81','#e84118','#c23616'],
+  snow:['#4fc3f7','#00a8ff','#7ed6df','#22a6b3'],
+  heavy:['#78909c','#607d8b','#90a4ae','#546e7a'],
+  splitter:['#ba68c8','#9b59b6','#cd84f1','#8e44ad'],
+  railgun:['#ff5252','#ff3838','#ff793f','#e84118'],
+  sweeper:['#ff8a65','#ffab7d','#e17055','#d63031']
+};
+function enemyColor(e){
+  const vars=ETYPE_VARIANTS[e.type];
+  if(!vars||e.variant===undefined)return ETYPE_COLORS[e.type]||COL.tri;
+  return vars[e.variant%vars.length];
+}
 
 const ORACLE_GLYPHS=(window.MOON_ORACLE_GLYPHS||[]).filter(g=>Array.isArray(g.paths)&&g.paths.length);
 const GLYPH_BY_CHAR=new Map(ORACLE_GLYPHS.map(g=>[g.char,g]));
@@ -302,6 +338,26 @@ function glyphByChar(ch){return GLYPH_BY_CHAR.get(ch)||ORACLE_GLYPHS[0];}
 /* 敌人与敌弹也用字，和玩家字弹形成同一套视觉语言 */
 const ENEMY_GLYPH={tri:'人',sqr:'口',dart:'戈',snow:'云',heavy:'甲',splitter:'分',railgun:'雷',sweeper:'大'};
 const ENEMY_SHOT_GLYPH={fast:'戈',std:'火'};
+/* 部件库：敌人死亡掉落的偏旁部首字，集齐一组触发"合体字"爆发。
+   每组 3 个部件，凑齐后爆发范围伤害并掉落奖励。部件字全部来自真源字形库。 */
+const RADICAL_GROUPS=[
+  {id:'lin', name:'林', parts:['木','木','木'], desc:'三木成林，枝叶蔽日', color:'#8ce36b', dmg:60,  radius:150},
+  {id:'yan', name:'炎', parts:['火','火','火'], desc:'三火成炎，灼烧四方', color:'#ff8c42', dmg:55,  radius:140},
+  {id:'shui',name:'水', parts:['水','水','水'], desc:'三水汇聚，凝滞成群', color:'#7fe6ff', dmg:45,  radius:170},
+  {id:'shan',name:'山', parts:['山','山','山'], desc:'三山叠嶂，震裂八荒', color:'#ffd166', dmg:70,  radius:130},
+  {id:'ren', name:'众', parts:['人','人','人'], desc:'三人成众，声势逼人', color:'#ff9ecb', dmg:50,  radius:160},
+  {id:'ri',  name:'晶', parts:['日','日','日'], desc:'三日成晶，光耀全屏', color:'#fff6c8', dmg:65,  radius:180},
+  {id:'shi', name:'磊', parts:['石','石','石'], desc:'三石成磊，坚不可摧', color:'#c8a2ff', dmg:75,  radius:120},
+  {id:'yu',  name:'鑫', parts:['金','金','金'], desc:'三金成鑫，财气汇聚', color:'#ffd700', dmg:80,  radius:140}
+];
+/* 部件掉落权重：常见部件掉率高，稀有部件（金）掉率低 */
+const RADICAL_DROP=[['木',10],['火',10],['水',10],['山',8],['人',8],['日',7],['石',6],['金',3]];
+function rollRadical(){
+  let total=0;for(const x of RADICAL_DROP)total+=x[1];
+  let r=rand(0,total);
+  for(const x of RADICAL_DROP){r-=x[1];if(r<=0)return x[0];}
+  return '木';
+}
 const GLYPH_TIERS=[
   {name:'启字',max:4,color:'#7fe6ff'},
   {name:'识字',max:7,color:'#ffd166'},
@@ -334,16 +390,44 @@ function drawOracleGlyph(g,glyph,size,color){
   }
   g.restore();
 }
+/* 墨韵质感：暗描边 + 主色 + 高光三层，让字有刻写的立体感（用于敌人/敌弹/Boss） */
+/* 墨韵字形 sprite 缓存：同字同色同尺寸只烘焙一次，之后纯 drawImage。
+   shadowBlur 是 Canvas 最昂贵的操作，逐帧对每个敌人/部件/主角跑会直接拖垮帧率。 */
+const inkSprites=new Map();
+function inkSprite(glyph,size,color){
+  const key=glyph.id+'|'+size+'|'+color;
+  const cached=inkSprites.get(key);
+  if(cached)return cached;
+  const q=2; /* 2 倍超采样，缩小时更平滑 */
+  const c=document.createElement('canvas');
+  c.width=c.height=Math.ceil(size*q);
+  const g=c.getContext('2d');
+  g.scale(q,q);
+  g.globalAlpha=0.85;
+  drawOracleGlyph(g,glyph,size*1.05,'#07050c');
+  g.globalAlpha=1;
+  g.shadowColor=color;g.shadowBlur=size*0.14;
+  drawOracleGlyph(g,glyph,size*0.92,color);
+  g.shadowBlur=0;
+  g.globalAlpha=0.55;
+  drawOracleGlyph(g,glyph,size*0.7,'#fff6d8');
+  inkSprites.set(key,c);
+  return c;
+}
+function drawGlyphInk(g,glyph,size,color){
+  const sp=inkSprite(glyph,size,color);
+  g.drawImage(sp,-size/2,-size/2,size,size);
+}
 
 /* 字义效果：同一个字弹既有甲骨外形，也有自己的字义。
    笔画/路径越多，基础威力越高；字义再给不同倍率和战斗效果。 */
 const GLYPH_EFFECTS={
-  burn:   {key:'burn',   name:'灼',desc:'灼烧',color:'#ff8c42',power:1.18,chars:['火','日','光','明','雷','炎']},
-  frost:  {key:'frost',  name:'凝',desc:'凝滞',color:'#7fe6ff',power:1.04,chars:['水','川','雨','云','气','冰']},
-  pierce: {key:'pierce', name:'穿',desc:'穿透',color:'#c9a7ff',power:1.12,chars:['刀','刃','戈','斧','弓','矢','木','禾','米','竹']},
-  quake:  {key:'quake',  name:'震',desc:'震裂',color:'#ffd166',power:1.15,chars:['山','石','土','丘','田','井','雷']},
-  seek:   {key:'seek',   name:'寻',desc:'追踪',color:'#8ce36b',power:1.08,chars:['一','二','三','四','五','六','七','八','九','十','百','千','万','人','行','走','手','足']},
-  arcane: {key:'arcane', name:'玄',desc:'共鸣',color:'#ff8fb0',power:1.22,chars:[]}
+  burn:   {key:'burn',   name:'灼',desc:'灼烧',color:'#ff8c42',shape:'triangle',power:1.18,chars:['火','日','光','明','雷','炎']},
+  frost:  {key:'frost',  name:'凝',desc:'凝滞',color:'#7fe6ff',shape:'hex',power:1.04,chars:['水','川','雨','云','气','冰']},
+  pierce: {key:'pierce', name:'穿',desc:'穿透',color:'#c9a7ff',shape:'diamond',power:1.12,chars:['刀','刃','戈','斧','弓','矢','木','禾','米','竹']},
+  quake:  {key:'quake',  name:'震',desc:'震裂',color:'#ffd166',shape:'square',power:1.15,chars:['山','石','土','丘','田','井','雷']},
+  seek:   {key:'seek',   name:'寻',desc:'追踪',color:'#8ce36b',shape:'circle',power:1.08,chars:['一','二','三','四','五','六','七','八','九','十','百','千','万','人','行','走','手','足']},
+  arcane: {key:'arcane', name:'玄',desc:'共鸣',color:'#ff8fb0',shape:'star',power:1.22,chars:[]}
 };
 function glyphEffectOf(glyph){
   const ch=glyph&&glyph.char;
@@ -608,13 +692,13 @@ const AudioSys={
       this.bgmEl=null;
     }
   },
-  play(name){
+  play(name,arg){
     if(!this.ctx||G.muted)return;
     const now=this.ctx.currentTime;
-    const gap={shoot:0.045,mainShoot:0.05,hit:0.03,pickup:0.03,enemyShoot:0.05,kill:0.06}[name]||0;
+    const gap={shoot:0.045,mainShoot:0.05,hit:0.03,pickup:0.03,enemyShoot:0.05,kill:0.06,fxHit:0.05,radicalBurst:0.3,partPickup:0.04}[name]||0;
     if(this.last[name]&&now-this.last[name]<gap)return;
     this.last[name]=now;
-    if(this[name])this[name]();
+    if(this[name])this[name](arg);
   },
   tone(o){
     if(!this.ctx)return;
@@ -662,6 +746,75 @@ const AudioSys={
   shellBreak(){this.noise({dur:0.25,vol:0.24,freq:2400});this.tone({f0:600,f1:300,type:'triangle',dur:0.2,vol:0.17});},
   bounce(){this.tone({f0:1500,f1:1900,type:'sine',dur:0.05,vol:0.13});},
   rushSiren(){[400,320,400,320].forEach((f,i)=>this.tone({f0:f,dur:0.16,vol:0.22,type:'sawtooth',delay:i*0.2}));},
+  /* 字义专属命中音：每种字义效果有自己的声音签名 */
+  fxHit(key){
+    if(key==='burn'){/* 灼：噼啪火星 */
+      this.noise({dur:0.09,vol:0.16,freq:3600});
+      this.tone({f0:1400,f1:900,type:'sawtooth',dur:0.08,vol:0.1});
+    }else if(key==='frost'){/* 凝：冰裂脆响 */
+      this.tone({f0:2200,f1:1600,type:'sine',dur:0.1,vol:0.12});
+      this.noise({dur:0.06,vol:0.1,freq:5000});
+    }else if(key==='pierce'){/* 穿：破空 */
+      this.tone({f0:900,f1:2400,type:'sawtooth',dur:0.09,vol:0.11});
+    }else if(key==='quake'){/* 震：闷雷 */
+      this.tone({f0:120,f1:50,type:'sine',dur:0.22,vol:0.2});
+      this.noise({dur:0.15,vol:0.14,freq:300});
+    }else if(key==='seek'){/* 寻：叮铃追踪 */
+      this.tone({f0:1800,f1:2400,type:'sine',dur:0.08,vol:0.1});
+      this.tone({f0:2400,f1:1800,type:'sine',dur:0.08,vol:0.08,delay:0.06});
+    }else{/* 玄：低频共鸣 */
+      this.tone({f0:220,f1:180,type:'sine',dur:0.18,vol:0.14});
+      this.tone({f0:330,f1:270,type:'sine',dur:0.18,vol:0.08,delay:0.03});
+    }
+  },
+  /* 合体字爆发音：宏大的和弦 + 冲击 */
+  radicalBurst(){
+    [262,330,392,523].forEach((f,i)=>this.tone({f0:f,f1:f*1.5,type:'triangle',dur:0.3,vol:0.16,delay:i*0.05}));
+    this.noise({dur:0.4,vol:0.3,freq:600});
+    this.tone({f0:80,f1:40,type:'sine',dur:0.5,vol:0.3});
+  },
+  /* 部件拾取音：清亮短音 */
+  partPickup(){this.tone({f0:1320,f1:1760,type:'sine',dur:0.07,vol:0.12});},
+  /* 环境音：月夜风声（滤波噪声）+ 祭坛低鸣（低频振荡），循环播放 */
+  ambientNodes:null,
+  startAmbient(){
+    if(!this.ctx||this.ambientNodes)return;
+    try{
+      /* 风声：白噪声过低通，音量随战况微调 */
+      const len=this.ctx.sampleRate*2;
+      const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+      const d=buf.getChannelData(0);
+      for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*0.5;
+      const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;
+      const filt=this.ctx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=420;
+      const windGain=this.ctx.createGain();windGain.gain.value=0.05;
+      src.connect(filt);filt.connect(windGain);windGain.connect(this.master);
+      src.start();
+      /* 祭坛低鸣：两个失谐低频正弦，缓慢拍频 */
+      const o1=this.ctx.createOscillator(),o2=this.ctx.createOscillator();
+      o1.frequency.value=55;o2.frequency.value=55.7;
+      const humGain=this.ctx.createGain();humGain.gain.value=0.03;
+      o1.connect(humGain);o2.connect(humGain);humGain.connect(this.master);
+      o1.start();o2.start();
+      this.ambientNodes={src,windGain,o1,o2,humGain};
+    }catch(e){}
+  },
+  stopAmbient(){
+    if(!this.ambientNodes)return;
+    try{this.ambientNodes.src.stop();this.ambientNodes.o1.stop();this.ambientNodes.o2.stop();}catch(e){}
+    this.ambientNodes=null;
+  },
+  /* BGM 强度分层：按战况调节音乐音量（平静/战斗/Boss），不新增素材 */
+  bgmIntensity:0,
+  setBgmIntensity(level){
+    this.bgmIntensity=level;
+    if(this.bgmEl){
+      /* Boss/狂潮 1.0 倍速+满音量；平静 0.85 倍音量 */
+      const target=G.muted?0:G.bgmVol*(level>=2?1:level>=1?0.92:0.85);
+      this.bgmEl.volume=target;
+      this.bgmEl.playbackRate=level>=2?1.04:1;
+    }
+  },
 };
 
 /* ------------------------------ 排行榜（localStorage） ------------------------------ */
@@ -693,6 +846,85 @@ function addScore(entry){
 }
 function getName(){try{return localStorage.getItem(NAME_KEY)||'玩家';}catch(e){return '玩家';}}
 function setName(n){try{localStorage.setItem(NAME_KEY,n);}catch(e){}}
+
+/* ------------------------------ 元进度（成就 / 字源铭刻 / 每日挑战 / 章节） ------------------------------ */
+const META_KEY='lostMoonMeta.v1';
+const META_DEFAULT={
+  achievements:{},        /* id → 解锁时间戳 */
+  inscribed:null,         /* 字源铭刻：{char, effect} 上局铭刻的字，下局携带 */
+  dailyBest:{},           /* 日期 → 当日最佳分 */
+  totalRuns:0,            /* 总局数 */
+  totalGlyphs:0,          /* 累计命中字数 */
+  totalRadicals:0         /* 累计合体次数 */
+};
+let metaCache=null;
+function loadMeta(){
+  if(metaCache)return metaCache;
+  try{metaCache=Object.assign({},META_DEFAULT,JSON.parse(localStorage.getItem(META_KEY)||'{}'));}
+  catch(e){metaCache=Object.assign({},META_DEFAULT);}
+  return metaCache;
+}
+function persistMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(metaCache));}catch(e){}}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+/* 成就定义：id / 名称 / 描述 / 解锁条件（stats 为累计统计） */
+const ACHIEVEMENTS=[
+  {id:'first-blood', name:'初识甲骨文', desc:'完成第一局游戏', cond:m=>m.totalRuns>=1},
+  {id:'glyph-100',   name:'识得百家',   desc:'累计命中 100 个字', cond:m=>m.totalGlyphs>=100},
+  {id:'glyph-1000',  name:'识字千枚',   desc:'累计命中 1000 个字', cond:m=>m.totalGlyphs>=1000},
+  {id:'radical-1',   name:'初次合体',   desc:'完成第一次合体字爆发', cond:m=>m.totalRadicals>=1},
+  {id:'radical-20',  name:'合体宗师',   desc:'累计合体 20 次', cond:m=>m.totalRadicals>=20},
+  {id:'boss-1',      name:'破冕者',     desc:'击破第一位 Boss', cond:m=>(m.bossKills||0)>=1},
+  {id:'boss-5',      name:'五破月冕',   desc:'累计击破 5 位 Boss', cond:m=>(m.bossKills||0)>=5},
+  {id:'score-10k',   name:'万字文豪',   desc:'单局得分破万', cond:m=>(m.bestScore||0)>=10000},
+  {id:'score-50k',   name:'一字千钧',   desc:'单局得分破五万', cond:m=>(m.bestScore||0)>=50000},
+  {id:'hell-clear',  name:'古篆行者',   desc:'在古篆难度存活 120 秒', cond:m=>(m.hellSurvive||0)>=120}
+];
+function checkAchievements(stats){
+  const m=loadMeta();
+  const unlocked=[];
+  for(const a of ACHIEVEMENTS){
+    if(m.achievements[a.id])continue;
+    if(a.cond(Object.assign({},m,stats))){
+      m.achievements[a.id]=Date.now();
+      unlocked.push(a);
+    }
+  }
+  if(unlocked.length)persistMeta();
+  return unlocked;
+}
+/* 字源铭刻：上局遇到的字可铭刻，下局携带其字义效果 */
+function inscribeGlyph(char,effectKey){
+  const m=loadMeta();
+  m.inscribed={char,effect:effectKey};
+  persistMeta();
+}
+function getInscribed(){return loadMeta().inscribed;}
+/* 每日挑战：固定种子，当日最佳分 */
+function dailySeed(){
+  let h=0;const s=todayStr();
+  for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}
+  return h;
+}
+function recordDaily(score){
+  const m=loadMeta();
+  const t=todayStr();
+  if(!m.dailyBest[t]||score>m.dailyBest[t]){m.dailyBest[t]=score;persistMeta();return true;}
+  return false;
+}
+/* 章节：按累计总局数推进，每 3 局进一章，章节影响初始主题与提示 */
+const CHAPTERS=[
+  {name:'启章 · 月晕初升', theme:0, tip:'字弹从少笔画字开始，先熟悉走位与射击'},
+  {name:'二章 · 龟甲裂纹', theme:1, tip:'敌人开始变强，活用闪现躲避包围'},
+  {name:'三章 · 青铜低语', theme:2, tip:'集齐偏旁部件可触发合体字爆发'},
+  {name:'四章 · 甲骨风暴', theme:3, tip:'狂潮来袭时，万字风暴是翻盘关键'},
+  {name:'五章 · 月冕残光', theme:4, tip:'Boss 多阶段，留意字形崩解的规律'},
+  {name:'终章 · 古篆归一', theme:5, tip:'所有字义共鸣，向最高分发起冲击'}
+];
+function currentChapter(){
+  const m=loadMeta();
+  return CHAPTERS[Math.min(CHAPTERS.length-1,Math.floor(m.totalRuns/3))];
+}
 
 /* ------------------------------ 画布与全局状态 ------------------------------ */
 const canvas=$('game');
@@ -767,7 +999,7 @@ function updateSkillButtons(){
 const G={
   state:'menu', t:0, elapsed:0,
   player:null,
-  enemies:[], bullets:[], shards:[], particles:[], rings:[], powerups:[], floats:[],
+  enemies:[], bullets:[], shards:[], particles:[], rings:[], powerups:[], floats:[], parts:[],
   spawnT:1.0, spawnInterval:TUNE.spawnStart,
   waveTimer:TUNE.waveFirst, massTimer:TUNE.massFirst,
   sweepTimer:30, sweepTimerSet:false, sweepQueue:0, sweepGapT:0,
@@ -777,6 +1009,7 @@ const G={
   rush:null, rushTimer:TUNE.rushFirst, rushCount:0,
   rockEnabled:false, rockTimer:0, rockWave:0,
   enemySlow:0,
+  hitStop:0, /* 顿帧计时 */
   bigAlert:null, hint:null,
   delayedBooms:[],
   score:0, kills:0, lives:TUNE.lives, killsByType:{},
@@ -797,6 +1030,8 @@ function makePlayer(){
     aim:-Math.PI/2,rot:0,wasd:false,
     buffs:{},scatter:0,back:0,autofire:0,overclock:0,velLv:0,magnetLv:0,
     glyphLv:0,glyphResonance:0,
+    parts:{}, /* 已拾取的部件字 → 数量 */
+    radicalFlash:0, /* 合体爆发提示计时 */
     scatterMax:2,shardDouble:false,turboPerm:false,
     piercePerm:false,bouncePerm:false,
     fireHold:false,fireT:0,
@@ -809,18 +1044,39 @@ function makePlayer(){
 
 /* ------------------------------ 初始化 ------------------------------ */
 /* 画布严格贴合视口：全屏、iframe、横竖屏切换都走同一条路径。
-   世界至少是视口的 2.2 倍，0.5× 缩放时仍完全覆盖屏幕，不会露边。 */
+   世界至少是视口的 2.2 倍，0.5× 缩放时仍完全覆盖屏幕，不会露边。
+   自适应分辨率：帧率持续偏低时自动降低渲染 DPR（光栅化像素量骤减），
+   帧率恢复后再升回。真机 GPU 合成是主要瓶颈，降 DPR 是最有效的一招。 */
+let DPR_SCALE=1;        /* 自适应系数：1=全分辨率，0.85/0.7=降级 */
+let fpsSamples=[];      /* 近期帧率采样 */
+let lastFrameTs=0;
+function targetDpr(){return Math.min(window.devicePixelRatio||1,2)*DPR_SCALE;}
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2);
+  DPR=targetDpr();
   W=Math.max(1,window.innerWidth||canvas.clientWidth);
   H=Math.max(1,window.innerHeight||canvas.clientHeight);
   /* MAP_W/MAP_H 是固定世界常量，不随屏幕尺寸变化 */
   canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
   canvas.style.width='100%';canvas.style.height='100%';
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  /* 字形/粒子 sprite 都已 2× 超采样烘焙，'low' 插值足够清晰；
+     'high' 在移动端 GPU 上每次 drawImage 都更贵，是真机热点。 */
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
   pointerScreen.x=clamp(pointerScreen.x,0,W);pointerScreen.y=clamp(pointerScreen.y,0,H);
   clampCamera();syncMouseWorld();makeVignette();layoutButtons();
+}
+/* 每帧采样帧率，低于阈值降档、高于阈值升档（带迟滞避免抖动） */
+function adaptResolution(now){
+  if(!lastFrameTs){lastFrameTs=now;return;}
+  const dt=now-lastFrameTs;
+  lastFrameTs=now;
+  if(dt<=0||dt>200)return; /* 忽略异常帧（切后台等） */
+  fpsSamples.push(1000/dt);
+  if(fpsSamples.length>40)fpsSamples.shift();
+  if(fpsSamples.length<40)return; /* 采样不足不动 */
+  const avg=fpsSamples.reduce((a,b)=>a+b,0)/fpsSamples.length;
+  if(avg<50&&DPR_SCALE>0.6){DPR_SCALE=Math.max(0.6,DPR_SCALE-0.2);fpsSamples=[];scheduleResize();}
+  else if(avg>55&&DPR_SCALE<1){DPR_SCALE=Math.min(1,DPR_SCALE+0.1);fpsSamples=[];scheduleResize();}
 }
 let resizeRaf=0;
 function scheduleResize(){
@@ -859,10 +1115,26 @@ function initGame(){
   G.enemySlow=0;
   G.introT=1.6;G.shakeT=0;G.shakeMag=0;G.flash=0;G.dmgFlash=0;
   G.speedSm=0;G.gameOverShown=false;G.glyphTier=glyphTier();
+  /* 元进度：章节主题、字源铭刻、每日挑战种子、本局统计 */
+  const chapter=currentChapter();
+  G.theme=chapter.theme;
+  G.chapter=chapter;
+  G.runStats={glyphs:0,radicals:0,bossKills:0,glyphFreq:{}};
+  const insc=getInscribed();
+  G.player=makePlayer();
+  if(insc&&GLYPH_BY_CHAR.has(insc.char)){
+    /* 铭刻字：开局即携带该字义效果（glyphLv 预升级） */
+    G.player.inscribedChar=insc.char;
+    G.player.glyphLv=1;
+    addFloat(MAP_W/2,MAP_H/2-80,'铭刻 · '+insc.char,GlyphEffectColor(insc.effect),2.5);
+  }
   CAM.scale=1;CAM.x=MAP_W/2-W/2;CAM.y=MAP_H/2-H/2;clampCamera();
   syncMouseWorld();
   G.keys={};G.touchAx={x:0,y:0};
-  G.player=makePlayer();
+}
+function GlyphEffectColor(key){
+  const fx=Object.values(GLYPH_EFFECTS).find(f=>f.key===key);
+  return fx?fx.color:'#ffd166';
 }
 function layoutButtons(){
   G.exitBtn={x:W-62,y:H-42,w:46,h:30};
@@ -890,6 +1162,28 @@ function shatter(x,y,color,sides,n){
     const a=rand(0,Math.PI*2),s=rand(60,220),life=rand(0.4,0.8);
     addParticle({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life,maxLife:life,size:rand(2.5,5),color,
       shape:Math.random()<0.5?'tri':'sqr',rot:rand(0,Math.PI*2),vr:rand(-8,8),drag:1.5,alpha:1});
+  }
+}
+/* 字形崩解：把字的每一笔画拆成碎片飞散，强化"字"的战斗语言 */
+function glyphShatter(x,y,glyph,color,n){
+  const paths=(glyph&&glyph.paths)||[];
+  const segs=[];
+  for(const s of paths){
+    if(s[0]==='line')segs.push([s[1],s[2],s[3],s[4]]);
+    else if(s[0]==='circle')segs.push([s[1]-s[3],s[2],s[1]+s[3],s[2]]);
+    else if(s[0]==='rect')segs.push([s[1],s[2],s[3],s[2]],[s[1],s[4],s[3],s[4]]);
+    else if(s[0]==='dot')segs.push([s[1],s[2],s[1],s[2]]);
+  }
+  const count=Math.min(n||8,Math.max(4,segs.length));
+  for(let i=0;i<count;i++){
+    const seg=segs[i%Math.max(1,segs.length)]||[256,256,256,256];
+    const mx=(seg[0]+seg[2])/2,my=(seg[1]+seg[3])/2;
+    const len=Math.hypot(seg[2]-seg[0],seg[3]-seg[1])||20;
+    const a=rand(0,Math.PI*2),s=rand(80,240),life=rand(0.45,0.9);
+    addParticle({x:x+(mx-256)/512*30,y:y+(my-256)/512*30,
+      vx:Math.cos(a)*s,vy:Math.sin(a)*s-70,life,maxLife:life,
+      size:Math.max(2,len/512*26),color,
+      shape:'stroke',rot:Math.atan2(seg[3]-seg[1],seg[2]-seg[0]),vr:rand(-10,10),drag:1.4,alpha:1});
   }
 }
 function addRing(x,y,color,o){
@@ -1001,6 +1295,7 @@ function spawnEnemyAt(type,x,y,dx,dy,windup){
     shootT:rand(1.0,2.0),
     shootInterval:d.shoot?rand(d.shoot[0],d.shoot[1]):0,
     windup:windup===undefined?0.5:windup,rot:Math.atan2(dy,dx)+Math.PI/2,vr:rand(-1,1),dead:false,
+    variant:randInt(0,3), /* 同字异色变体 */
     dodge:0,
     railT:rand(2.5,4.5),aiming:false,aimT:0,
     shellSegs:type==='heavy'?5:0,entered:false
@@ -1070,11 +1365,119 @@ function rollPowerup(e){
   if(Math.random()>def.drop)return;
   dropPowerupAt(e.x+rand(-8,8),e.y+rand(-8,8),null);
 }
+/* 部件掉落：敌人死亡时概率掉落偏旁部首字，集齐一组触发合体字爆发 */
+function dropRadicalAt(x,y){
+  if(G.parts.length>=40)return;
+  const ch=rollRadical();
+  G.parts.push({x:x+rand(-10,10),y:y+rand(-10,10),vx:rand(-40,40),vy:rand(-70,-15),ch,life:12,phase:rand(0,Math.PI*2),bob:rand(0.8,1.6)});
+}
+function maybeDropRadical(e){
+  /* 基础掉率 22%，重甲/轨道炮等高级兵种掉率高 */
+  const boost=(e.type==='heavy'||e.type==='railgun'||e.type==='sweeper')?1.8:1;
+  if(Math.random()<0.22*boost)dropRadicalAt(e.x,e.y);
+}
+/* 部件更新：漂移、磁吸、拾取 */
+function updateParts(dt){
+  const p=G.player;
+  const magnetR=90+(p.magnetLv||0)*80;
+  G.parts=G.parts.filter(pt=>{
+    pt.life-=dt;
+    if(pt.life<=0)return false;
+    pt.phase+=dt;
+    const dx=p.x-pt.x,dy=p.y-pt.y,d=Math.hypot(dx,dy);
+    if(p.dead||d<1)return true;
+    if(d<magnetR){
+      const f=(1-d/magnetR)*2200*dt;
+      pt.vx+=dx/d*f;pt.vy+=dy/d*f;
+    }
+    pt.vx*=(1-Math.min(1,dt*2));
+    pt.vy*=(1-Math.min(1,dt*2));
+    pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;
+    if(d<p.r+26){collectRadical(pt);return false;}
+    return true;
+  });
+}
+/* 拾取部件：计入收集，凑齐一组立即触发合体字爆发 */
+function collectRadical(pt){
+  const p=G.player;
+  p.parts[pt.ch]=(p.parts[pt.ch]||0)+1;
+  AudioSys.play('partPickup');
+  burst(pt.x,pt.y,'#ffd166',6,100);
+  addFloat(pt.x,pt.y-20,pt.ch,'#ffd166',0.9);
+  /* 检查是否有部件组已凑齐 */
+  for(const grp of RADICAL_GROUPS){
+    let have=0;
+    for(const need of grp.parts){
+      /* 同一部件可重复计入：木木木 需要 3 个木 */
+      const cnt=p.parts[need]||0;
+      have+=Math.min(cnt,grp.parts.filter(x=>x===need).length);
+    }
+    /* 更稳妥：直接按"每组需要几个什么字"计数 */
+    if(radicalGroupReady(grp)){
+      triggerRadicalBurst(grp);
+      return;
+    }
+  }
+}
+function radicalGroupReady(grp){
+  const p=G.player;
+  /* 统计玩家持有的每种部件数量 */
+  const need={};
+  for(const ch of grp.parts)need[ch]=(need[ch]||0)+1;
+  for(const ch in need){
+    if((p.parts[ch]||0)<need[ch])return false;
+  }
+  return true;
+}
+/* 合体字爆发：范围伤害 + 视觉冲击 + 奖励 */
+function triggerRadicalBurst(grp){
+  const p=G.player;
+  /* 消耗对应部件 */
+  const need={};
+  for(const ch of grp.parts)need[ch]=(need[ch]||0)+1;
+  for(const ch in need)p.parts[ch]-=need[ch];
+  p.radicalFlash=1.2;
+  /* 范围伤害 */
+  let hit=0;
+  for(const e of G.enemies){
+    if(e.windup>0||e.dead)continue;
+    const dx=e.x-p.x,dy=e.y-p.y;
+    if(dx*dx+dy*dy<grp.radius*grp.radius){
+      e.hp-=grp.dmg;
+      burst(e.x,e.y,grp.color,8,180);
+      if(e.hp<=0)killEnemy(e);
+      hit++;
+    }
+  }
+  if(G.boss){
+    const dx=G.boss.x-p.x,dy=G.boss.y-p.y;
+    if(dx*dx+dy*dy<(grp.radius+G.boss.r)*(grp.radius+G.boss.r)){
+      damageBoss(grp.dmg*0.6);
+      hit++;
+    }
+  }
+  /* 视觉：大字提示 + 光环 + 震动 */
+  bigAlert('合体 · '+grp.name);
+  addFloat(p.x,p.y-60,grp.name+'！'+grp.desc,grp.color,2.2);
+  addRing(p.x,p.y,grp.color,{maxR:grp.radius,vr:520,life:0.5,width:6});
+  addRing(p.x,p.y,'#fff6c8',{maxR:grp.radius*0.7,vr:420,life:0.4,width:3});
+  burst(p.x,p.y,grp.color,40,320);
+  shake(8);
+  G.flash=Math.max(G.flash,0.5);
+  AudioSys.play('radicalBurst');
+  /* 奖励：碎片 + 概率道具 */
+  G.score+=grp.dmg*2;
+  if(G.runStats)G.runStats.radicals++;
+  dropShards(p.x,p.y,3+Math.floor(hit/3));
+  if(Math.random()<0.5)dropPowerupAt(p.x+rand(-30,30),p.y+rand(-30,30),null);
+}
 function killEnemy(e,opts){
   opts=opts||{};
   const def=ETYPES[e.type]||ETYPES.tri;
-  const col=ETYPE_COLORS[e.type]||COL.tri;
-  shatter(e.x,e.y,col,def.sides||3,10);
+  const col=enemyColor(e);
+  /* 字形崩解为主，几何碎片为辅 */
+  glyphShatter(e.x,e.y,e.glyph||glyphByChar(ENEMY_GLYPH[e.type]||'人'),col,10);
+  shatter(e.x,e.y,col,def.sides||3,5);
   burst(e.x,e.y,col,12,200);
   addRing(e.x,e.y,col,{maxR:50,vr:240,life:0.3});
   if(e.type==='splitter'&&!opts.noSplit){
@@ -1086,10 +1489,17 @@ function killEnemy(e,opts){
     }
   }
   rollPowerup(e);
+  maybeDropRadical(e);
   dropShards(e.x,e.y,randInt(1,3));
   G.score+=def.score;
   G.kills++;
   G.killsByType[e.type]=(G.killsByType[e.type]||0)+1;
+  if(G.runStats){
+    G.runStats.glyphs++;
+    /* 记录本局命中的字频，结算时可铭刻最高频字 */
+    const ch=(e.glyph&&e.glyph.char)||ENEMY_GLYPH[e.type]||'人';
+    G.runStats.glyphFreq[ch]=(G.runStats.glyphFreq[ch]||0)+1;
+  }
   e.dead=true;
   if(!opts.silent)AudioSys.play('kill');
 }
@@ -1507,8 +1917,9 @@ function killBoss(){
   shatter(b.x,b.y,col,6,30);
   addRing(b.x,b.y,COL.white,{maxR:200,vr:800,life:0.6,width:8});
   addRing(b.x,b.y,col,{maxR:150,vr:700,life:0.5,width:5});
-  shake(20);G.flash=0.9;
+  shake(20);G.flash=0.9;hitStop(0.12); /* Boss 击杀长顿帧 */
   G.score+=500;G.kills++;
+  if(G.runStats)G.runStats.bossKills++;
   dropShards(b.x,b.y,18);
   dropPowerupAt(b.x+rand(-20,20),b.y+rand(-20,20),null);
   dropPowerupAt(b.x+rand(-20,20),b.y+rand(-20,20),null);
@@ -1885,7 +2296,13 @@ function doBlink(){
   shake(2.5);
   AudioSys.play('blink');
 }
-function shake(m){G.shakeMag=Math.max(G.shakeMag,m);G.shakeT=0.35;}
+function shake(m){
+  /* reduce-motion：减少动态效果时大幅降低震动 */
+  if(typeof a11y!=='undefined'&&a11y.reduceMotion)m*=0.25;
+  G.shakeMag=Math.max(G.shakeMag,m);G.shakeT=0.35;
+}
+/* 顿帧：命中瞬间冻结时间，强化打击感。hitStop(0.05) 冻结 50ms */
+function hitStop(sec){G.hitStop=Math.max(G.hitStop||0,sec);}
 /* 屏幕中央红色大字警示（危险单位/狂潮/Boss） */
 function bigAlert(text){
   G.bigAlert={text,t:2.2};
@@ -2348,7 +2765,7 @@ function updateEnemies(dt){
         const a=rand(0,Math.PI*2),d=rand(30,90);
         const px=e.x+Math.cos(a)*d,py=e.y+Math.sin(a)*d,life=0.25;
         addParticle({x:px,y:py,vx:(e.x-px)*6,vy:(e.y-py)*6,life,maxLife:life,
-          size:rand(1.5,3),color:ETYPE_COLORS[e.type]||COL.tri,alpha:1});
+          size:rand(1.5,3),color:enemyColor(e),alpha:1});
       }
       continue;
     }
@@ -2544,6 +2961,8 @@ function applyGlyphHit(b,e){
   const fx=b.glyphEffect,p=G.player;
   if(!fx||e.dead)return;
   const res=1+0.2*(p&&p.glyphResonance||0);
+  /* 字义专属命中音 */
+  AudioSys.play('fxHit',fx.key);
   if(fx.key==='burn'){
     e.burnT=Math.max(e.burnT||0,2.2*res);
     e.burnDps=Math.max(e.burnDps||0,b.damage*0.32*res);
@@ -2579,6 +2998,9 @@ function collisions(){
         applyGlyphHit(b,e);
         burst(b.x,b.y,b.color,5,130);
         AudioSys.play('hit');
+        /* 顿帧 + 分级震动：普通命中轻微顿帧 */
+        hitStop(0.03);
+        shake(1.5);
         bulletConsume(b);
         if(e.hp<=0)killEnemy(e);
         else if(e.type==='heavy'){
@@ -2639,6 +3061,8 @@ function collisions(){
         damageBoss(bl.damage);
         burst(bl.x,bl.y,COL.white,5,140);
         AudioSys.play('hit');
+        hitStop(0.04); /* Boss 命中顿帧更明显 */
+        shake(2);
         bulletConsume(bl);
       }
     }
@@ -2737,9 +3161,17 @@ function updateDemo(dt){
   G.bullets=G.bullets.filter(b=>b.x>-30&&b.x<MAP_W+30&&b.y>-30&&b.y<MAP_H+30);
 }
 function update(dt){
+  /* 顿帧：命中冻结期间时间几乎停止，制造打击感 */
+  if(G.hitStop>0){
+    G.hitStop-=dt;
+    dt*=0.12; /* 冻结期间极慢速推进，保留少量动态 */
+  }
   G.t+=dt;
   if(G.state==='playing'){
     G.elapsed+=dt;
+    /* BGM 强度分层：Boss/狂潮=2，敌人密集=1，平静=0 */
+    const intensity=(G.boss||G.rush)?2:(G.enemies.length>=12?1:0);
+    if(intensity!==AudioSys.bgmIntensity)AudioSys.setBgmIntensity(intensity);
     const tier=glyphTier();
     if(tier!==G.glyphTier){
       G.glyphTier=tier;
@@ -2758,12 +3190,26 @@ function update(dt){
   G.flash=Math.max(0,G.flash-dt*1.4);
   G.dmgFlash=Math.max(0,G.dmgFlash-dt*1.8);
   G.enemySlow=Math.max(0,G.enemySlow-dt);
+  /* 缩放惯性：每帧向目标缩放平滑收敛（锚点保持屏幕位置不动） */
+  if(Math.abs(zoomTarget-CAM.scale)>0.001){
+    const k=1-Math.exp(-dt*10);
+    const old=CAM.scale;
+    CAM.scale+=(zoomTarget-CAM.scale)*k;
+    if(zoomAnchor){
+      const anchor=screenToWorld(zoomAnchor.x,zoomAnchor.y);
+      CAM.x=anchor.x-zoomAnchor.x/CAM.scale;
+      CAM.y=anchor.y-zoomAnchor.y/CAM.scale;
+    }
+    clampCamera();syncMouseWorld();
+    if(Math.abs(zoomTarget-CAM.scale)<0.001)CAM.scale=zoomTarget;
+  }
   if(G.state==='playing'){
     syncMouseWorld();
     updatePlayer(dt);
     updateEnemies(dt);
     updateBullets(dt);
     updateShards(dt);
+    updateParts(dt);
     updatePowerups(dt);
     collisions();
   }else if(G.state==='menu'){
@@ -2810,27 +3256,44 @@ function update(dt){
 /* ------------------------------ 渲染：背景 / 力场 ------------------------------ */
 function renderBackground(){
   if(window.PX&&PX.scene){
-    if(!moonBackground)moonBackground=PX.scene.build(960,600);
-    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(moonBackground,0,0,MAP_W,MAP_H);ctx.restore();
-    ctx.fillStyle='rgba(11,8,16,.34)';ctx.fillRect(0,0,MAP_W,MAP_H);
+    /* 背景按世界尺寸 1:1 烘焙（2400×1600），避免每帧拉伸 1280×800 大图（光栅化热点）。
+       只建一次，内存约 15MB，可接受。 */
+    if(!moonBackground){
+      moonBackground=PX.scene.build(MAP_W,MAP_H,0.26);
+      const mg=moonBackground.getContext('2d');
+      PX.scene.altarStatic(mg,MAP_W/2,MAP_H/2,Math.min(MAP_W,MAP_H)*.22);
+    }
+    /* 只画相机可见区域：drawImage 源矩形裁剪，避免每帧合成整张 2400×1600 */
+    const vb=viewBounds();
+    const sx=Math.max(0,Math.floor(vb.left)),sy=Math.max(0,Math.floor(vb.top));
+    const sw=Math.min(MAP_W-sx,Math.ceil(vb.right)-sx),sh=Math.min(MAP_H-sy,Math.ceil(vb.bottom)-sy);
+    if(sw>0&&sh>0)ctx.drawImage(moonBackground,sx,sy,sw,sh,sx,sy,sw,sh);
     PX.scene.altar(ctx,MAP_W/2,MAP_H/2,G.t,Math.min(MAP_W,MAP_H)*.22);
+    /* 近景氛围粒子（视差层）：屏幕坐标绘制，随相机轻微漂移 */
+    ctx.save();
+    const par=0.12;
+    ctx.translate(-CAM.x*par,-CAM.y*par);
+    PX.scene.drawMotes(ctx,Math.max(W,viewW()+MAP_W*par),Math.max(H,viewH()+MAP_H*par),G.t);
+    ctx.restore();
   }else{
     ctx.fillStyle=th().bg;ctx.fillRect(0,0,MAP_W,MAP_H);
   }
-  ctx.save();ctx.globalAlpha=.22;
+  ctx.save();ctx.globalAlpha=.13;
   const sp=40;
   const spd=Math.min(1,G.speedSm/700);
   const t=G.t,px=G.player.x,py=G.player.y;
   ctx.strokeStyle=th().grid; /* 主题网格色 */
   ctx.lineWidth=1;
   const v=viewBounds(); /* 只绘制可见区域的网格，避免大地图逐帧全量绘制 */
-  const top=Math.max(0,Math.floor(v.top/16)*16),bottom=Math.min(MAP_H,v.bottom+16);
-  const left=Math.max(0,Math.floor(v.left/16)*16),right=Math.min(MAP_W,v.right+16);
+  /* 步长 24（原 16）：减少逐点三角运算约 1/3，视觉差异极小 */
+  const GS=24;
+  const top=Math.max(0,Math.floor(v.top/GS)*GS),bottom=Math.min(MAP_H,v.bottom+GS);
+  const left=Math.max(0,Math.floor(v.left/GS)*GS),right=Math.min(MAP_W,v.right+GS);
   ctx.beginPath();
   for(let gx=sp*0.5;gx<MAP_W;gx+=sp){
     if(gx<v.left-sp||gx>v.right+sp)continue;
     let first=true;
-    for(let y=top;y<=bottom;y+=16){
+    for(let y=top;y<=bottom;y+=GS){
       const d=Math.hypot(gx-px,y-py);
       const wave=Math.sin(t*3.2-d*0.045)*5*spd*Math.exp(-d/240);
       const st=edgeStretch(gx,y);
@@ -2840,7 +3303,7 @@ function renderBackground(){
   for(let gy=sp*0.5;gy<MAP_H;gy+=sp){
     if(gy<v.top-sp||gy>v.bottom+sp)continue;
     let first=true;
-    for(let x=left;x<=right;x+=16){
+    for(let x=left;x<=right;x+=GS){
       const d=Math.hypot(x-px,gy-py);
       const wave=Math.sin(t*3.2-d*0.045)*5*spd*Math.exp(-d/240);
       const st=edgeStretch(x,gy);
@@ -2859,26 +3322,43 @@ function edgeStretch(x,y){
   else if(y>MAP_H-m)dy-=(m-(MAP_H-y))/m*s;
   return {dx,dy};
 }
+/* 力场边框缓存：渐变 + shadowBlur 边框烘焙进离屏 canvas，按主题缓存，避免每帧重建 */
+const fieldCache={};
+function getFieldFrame(){
+  const c=th().field;
+  if(fieldCache[c])return fieldCache[c];
+  const cv=document.createElement('canvas');
+  cv.width=MAP_W;cv.height=MAP_H;
+  const g=cv.getContext('2d');
+  let gr=g.createLinearGradient(0,0,0,28);
+  gr.addColorStop(0,'rgba('+c+',0.35)');gr.addColorStop(1,'rgba('+c+',0)');
+  g.fillStyle=gr;g.fillRect(0,0,MAP_W,28);
+  gr=g.createLinearGradient(0,MAP_H,0,MAP_H-28);
+  gr.addColorStop(0,'rgba('+c+',0.35)');gr.addColorStop(1,'rgba('+c+',0)');
+  g.fillStyle=gr;g.fillRect(0,MAP_H-28,MAP_W,28);
+  gr=g.createLinearGradient(0,0,28,0);
+  gr.addColorStop(0,'rgba('+c+',0.35)');gr.addColorStop(1,'rgba('+c+',0)');
+  g.fillStyle=gr;g.fillRect(0,0,28,MAP_H);
+  gr=g.createLinearGradient(MAP_W,0,MAP_W-28,0);
+  gr.addColorStop(0,'rgba('+c+',0.35)');gr.addColorStop(1,'rgba('+c+',0)');
+  g.fillStyle=gr;g.fillRect(MAP_W-28,0,28,MAP_H);
+  g.strokeStyle='rgba('+c+',0.9)';
+  g.lineWidth=2;
+  g.shadowColor='rgba('+c+',1)';
+  g.shadowBlur=10;
+  g.strokeRect(1,1,MAP_W-2,MAP_H-2);
+  g.shadowBlur=0;
+  fieldCache[c]=cv;
+  return cv;
+}
 function renderField(){
-  const c=th().field; /* 主题力场色 */
-  let g=ctx.createLinearGradient(0,0,0,28);
-  g.addColorStop(0,'rgba('+c+',0.35)');g.addColorStop(1,'rgba('+c+',0)');
-  ctx.fillStyle=g;ctx.fillRect(0,0,MAP_W,28);
-  g=ctx.createLinearGradient(0,MAP_H,0,MAP_H-28);
-  g.addColorStop(0,'rgba('+c+',0.35)');g.addColorStop(1,'rgba('+c+',0)');
-  ctx.fillStyle=g;ctx.fillRect(0,MAP_H-28,MAP_W,28);
-  g=ctx.createLinearGradient(0,0,28,0);
-  g.addColorStop(0,'rgba('+c+',0.35)');g.addColorStop(1,'rgba('+c+',0)');
-  ctx.fillStyle=g;ctx.fillRect(0,0,28,MAP_H);
-  g=ctx.createLinearGradient(MAP_W,0,MAP_W-28,0);
-  g.addColorStop(0,'rgba('+c+',0.35)');g.addColorStop(1,'rgba('+c+',0)');
-  ctx.fillStyle=g;ctx.fillRect(MAP_W-28,0,28,MAP_H);
-  ctx.strokeStyle='rgba('+c+',0.9)';
-  ctx.lineWidth=2;
-  ctx.shadowColor='rgba('+c+',1)';
-  ctx.shadowBlur=10;
-  ctx.strokeRect(1,1,MAP_W-2,MAP_H-2);
-  ctx.shadowBlur=0;
+  const c=th().field;
+  /* 力场边框图 2400×1600，逐帧整张 drawImage 会让 GPU 处理 380 万像素。
+     只取相机可见区域作源矩形裁剪，大幅降低真机光栅化负载。 */
+  const vb=viewBounds();
+  const sx=Math.max(0,Math.floor(vb.left)),sy=Math.max(0,Math.floor(vb.top));
+  const sw=Math.min(MAP_W-sx,Math.ceil(vb.right)-sx),sh=Math.min(MAP_H-sy,Math.ceil(vb.bottom)-sy);
+  if(sw>0&&sh>0)ctx.drawImage(getFieldFrame(),sx,sy,sw,sh,sx,sy,sw,sh);
   ctx.fillStyle='rgba('+c+',0.8)';
   const n=16,t=G.t;
   for(let i=0;i<n;i++){
@@ -2916,6 +3396,30 @@ function renderShards(){
     ctx.globalAlpha=0.6*Math.min(1,s.life/0.8);
     ctx.fillStyle='#ffffff';
     ctx.fillRect(s.x-3,s.y-3+Math.sin(t*2+s.phase)*s.bob,6,6);
+  }
+  ctx.globalAlpha=1;
+}
+/* 部件渲染：发光的甲骨字，带呼吸与旋转 */
+function renderParts(){
+  const t=G.t;
+  for(const pt of G.parts){
+    const fade=Math.min(1,pt.life/1.2);
+    const pulse=1+0.15*Math.sin(t*5+pt.phase);
+    const bob=Math.sin(t*2+pt.phase)*pt.bob;
+    ctx.save();
+    ctx.globalAlpha=fade;
+    ctx.translate(pt.x,pt.y+bob);
+    ctx.rotate(Math.sin(t*1.5+pt.phase)*0.2);
+    ctx.scale(pulse,pulse);
+    /* 光晕底 */
+    const halo=ctx.createRadialGradient(0,0,2,0,0,18);
+    halo.addColorStop(0,'rgba(255,209,102,0.4)');
+    halo.addColorStop(1,'rgba(255,209,102,0)');
+    ctx.fillStyle=halo;ctx.fillRect(-18,-18,36,36);
+    /* 部件字 */
+    const g=GLYPH_BY_CHAR.get(pt.ch)||ORACLE_GLYPHS[0];
+    drawGlyphInk(ctx,g,22,'#ffd166');
+    ctx.restore();
   }
   ctx.globalAlpha=1;
 }
@@ -2962,7 +3466,7 @@ function renderEnemies(){
   const mobMap={tri:'slime',sqr:'skel',dart:'bat',snow:'wisp',heavy:'brute',splitter:'rose',railgun:'skel',sweeper:'rose'};
   for(const e of G.enemies){
     ctx.save();ctx.translate(e.x,e.y);
-    const col=ETYPE_COLORS[e.type]||COL.tri;
+    const col=enemyColor(e);
     if(e.windup>0){
       const prog=1-e.windup/0.5;
       ctx.globalAlpha=0.15*prog;ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,e.r*1.5,0,Math.PI*2);ctx.fill();
@@ -2976,9 +3480,12 @@ function renderEnemies(){
       /* 敌人本身也是字：不同兵种对应不同甲骨字，和玩家字弹同一套语言 */
       if(!e.glyph)e.glyph=glyphByChar(ENEMY_GLYPH[e.type]||'人');
       const sz=e.type==='heavy'?e.r*3.2:e.r*2.9;
+      /* 字形微动画：呼吸缩放 + 轻微摆动，让字"活"起来 */
+      const breath=1+Math.sin(G.t*2.4+e.x*0.01+e.y*0.013)*0.04;
       ctx.save();
-      ctx.shadowColor=col;ctx.shadowBlur=10;
-      drawOracleGlyph(ctx,e.glyph,sz,col);
+      ctx.rotate(Math.sin(G.t*1.8+e.y*0.02)*0.06);
+      ctx.scale(breath,breath);
+      drawGlyphInk(ctx,e.glyph,sz,col);
       ctx.restore();
       if(e.type==='sqr'||e.type==='heavy'){
         const w=e.r*2,h=3.5,frac=e.hp/e.maxHp;
@@ -3147,9 +3654,53 @@ function renderBullets(){
     ctx.lineTo(-Math.cos(a)*sz*0.55,-Math.sin(a)*sz*0.55);ctx.stroke();
     ctx.globalAlpha=1;
     ctx.drawImage(sp,-sz/2,-sz/2,sz,sz);
+    /* 色盲辅助：玩家字弹外加形状标识，区分字义效果 */
+    if(b.team==='player'&&typeof a11y!=='undefined'&&a11y.colorblind&&fx.shape){
+      ctx.globalAlpha=0.85;
+      ctx.strokeStyle='#ffffff';
+      ctx.lineWidth=1.6;
+      drawShapeMark(ctx,fx.shape,sz*0.62);
+      ctx.globalAlpha=1;
+    }
     ctx.restore();
   }
   ctx.restore();
+}
+/* 色盲形状标识：三角/六边/菱/方/圆/星 */
+function drawShapeMark(g,shape,r){
+  g.beginPath();
+  if(shape==='triangle'){
+    for(let i=0;i<3;i++){const a=-Math.PI/2+i*Math.PI*2/3;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?g.lineTo(x,y):g.moveTo(x,y);}
+  }else if(shape==='hex'){
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?g.lineTo(x,y):g.moveTo(x,y);}
+  }else if(shape==='diamond'){
+    g.moveTo(0,-r);g.lineTo(r,0);g.lineTo(0,r);g.lineTo(-r,0);
+  }else if(shape==='square'){
+    g.rect(-r*0.8,-r*0.8,r*1.6,r*1.6);
+  }else if(shape==='circle'){
+    g.arc(0,0,r,0,Math.PI*2);
+  }else if(shape==='star'){
+    for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5;const rr=i%2?r*0.45:r;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?g.lineTo(x,y):g.moveTo(x,y);}
+  }
+  g.closePath();
+  g.stroke();
+}
+/* 粒子 dot sprite 缓存：按颜色预渲染径向渐变圆，避免每帧几百次 arc 路径构建 */
+const dotSprites=new Map();
+function dotSprite(color){
+  const cached=dotSprites.get(color);
+  if(cached)return cached;
+  const c=document.createElement('canvas');
+  c.width=c.height=32;
+  const g=c.getContext('2d');
+  const grad=g.createRadialGradient(16,16,0,16,16,16);
+  grad.addColorStop(0,color);
+  grad.addColorStop(0.5,color);
+  grad.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=grad;
+  g.fillRect(0,0,32,32);
+  dotSprites.set(color,c);
+  return c;
 }
 function renderParticles(){
   ctx.save();
@@ -3158,10 +3709,22 @@ function renderParticles(){
     const a=Math.max(0,pt.life/pt.maxLife);
     ctx.globalAlpha=a*(pt.alpha||1);
     if(!pt.shape||pt.shape==='dot'){
-      ctx.fillStyle=pt.color;
+      /* dot 粒子用预渲染 sprite，尺寸随生命衰减 */
+      const s=Math.max(1,pt.size*a*2);
+      ctx.drawImage(dotSprite(pt.color),pt.x-s/2,pt.y-s/2,s,s);
+    }else if(pt.shape==='stroke'){
+      /* 笔画碎片：一段旋转飞散的短笔画 */
+      ctx.save();
+      ctx.translate(pt.x,pt.y);
+      ctx.rotate(pt.rot||0);
+      ctx.strokeStyle=pt.color;
+      ctx.lineWidth=Math.max(1.5,pt.size*0.5);
+      ctx.lineCap='round';
       ctx.beginPath();
-      ctx.arc(pt.x,pt.y,Math.max(0.5,pt.size*a),0,Math.PI*2);
-      ctx.fill();
+      ctx.moveTo(-pt.size/2,0);
+      ctx.lineTo(pt.size/2,0);
+      ctx.stroke();
+      ctx.restore();
     }else{
       ctx.save();
       ctx.translate(pt.x,pt.y);
@@ -3184,18 +3747,15 @@ function renderParticles(){
 }
 function renderRings(){
   ctx.save();
-  ctx.globalCompositeOperation='lighter';
+  /* 去掉 lighter 合成与 shadowBlur：环本身有颜色发光感，逐帧 shadowBlur 是真机热点 */
   for(const r of G.rings){
     ctx.globalAlpha=Math.max(0,r.life/r.maxLife)*0.8;
     ctx.strokeStyle=r.color;
     ctx.lineWidth=r.width;
-    ctx.shadowColor=r.color;
-    ctx.shadowBlur=8;
     ctx.beginPath();
     ctx.arc(r.x,r.y,r.r,0,Math.PI*2);
     ctx.stroke();
   }
-  ctx.shadowBlur=0;
   ctx.restore();
 }
 function renderFloats(){
@@ -3428,14 +3988,19 @@ function renderPlayer(demo){
   const aura=ctx.createRadialGradient(0,0,4,0,0,34);
   aura.addColorStop(0,col+'66');aura.addColorStop(1,col+'00');
   ctx.fillStyle=aura;ctx.fillRect(-36,-36,72,72);
-  const heroes=window.PX&&PX.HEROES;
-  const sprite=heroes&&heroes.warrior&&heroes.warrior.f&&heroes.warrior.f[Math.floor(G.t*8)%3];
-  if(sprite){
-    if(Math.cos(p.aim)<0)ctx.scale(-1,1);
-    ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-23,-30,46,54);ctx.imageSmoothingEnabled=true;
-  }else{
-    ctx.fillStyle=col;shipPath(p.r);ctx.fill();
-  }
+  /* 主角是"文"字精灵：执笔的文人化身，与全场"字"的视觉语言统一 */
+  const wenGlyph=GLYPH_BY_CHAR.get('文')||ORACLE_GLYPHS[0];
+  const pulse=1+Math.sin(G.t*3)*0.06;
+  ctx.save();
+  ctx.scale(pulse,pulse);
+  ctx.rotate(Math.sin(G.t*2.2)*0.07);
+  /* 外圈暖光晕，让"文"字在暗背景上醒目 */
+  const halo=ctx.createRadialGradient(0,0,6,0,0,30);
+  halo.addColorStop(0,'rgba(255,233,168,0.30)');
+  halo.addColorStop(1,'rgba(255,233,168,0)');
+  ctx.fillStyle=halo;ctx.fillRect(-30,-30,60,60);
+  drawGlyphInk(ctx,wenGlyph,58,'#ffe9a8');
+  ctx.restore();
   if(p.hitFlash>0){ctx.fillStyle='rgba(255,255,255,'+Math.min(.8,p.hitFlash*3)+')';ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fill();}
   const nb=Math.min(p.bombs,p.maxBombs||4),cols=nb<=4?2:3;
   for(let i=0;i<nb;i++){
@@ -3636,6 +4201,36 @@ function renderStatusBar(){
   ctx.font='bold 16px "Courier New",monospace';
   ctx.fillStyle=p.blinkCd<=0?'#7ef0ff':'rgba(255,255,255,0.4)';
   ctx.fillText(p.blinkCd<=0?'✓ 就绪':'冷却'+p.blinkCd.toFixed(1)+'s',x+secW*6+secW/2,y+44);
+  /* 部件收集提示：状态栏上方一行，显示已拾取的部件字 */
+  renderRadicalTray(p,y);
+}
+/* 部件收集托盘：状态栏上方，显示当前持有的部件字与 closest 组进度 */
+function renderRadicalTray(p,barY){
+  const held=Object.keys(p.parts).filter(ch=>p.parts[ch]>0);
+  if(!held.length)return;
+  ctx.save();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const trayW=Math.min(420,W-80),x=(W-trayW)/2,y=barY-26;
+  ctx.fillStyle='rgba(6,12,24,0.5)';
+  roundRect(x,y,trayW,22,8);
+  ctx.fill();
+  ctx.font='bold 14px "Courier New",monospace';
+  ctx.fillStyle='rgba(255,209,102,0.9)';
+  ctx.fillText('部件',x+26,y+11);
+  let tx=x+52;
+  for(const ch of held){
+    const g=GLYPH_BY_CHAR.get(ch)||ORACLE_GLYPHS[0];
+    ctx.save();
+    ctx.translate(tx,y+11);
+    drawGlyphInk(ctx,g,18,'#ffd166');
+    ctx.restore();
+    ctx.font='bold 11px "Courier New",monospace';
+    ctx.fillStyle='#fff6c8';
+    ctx.fillText('×'+p.parts[ch],tx+16,y+11);
+    tx+=40;
+    if(tx>x+trayW-30)break;
+  }
+  ctx.restore();
 }
 function renderWaveWarn(){
   if(G.state!=='playing')return;
@@ -3697,6 +4292,7 @@ function render(){
   renderField();
   if(G.state!=='menu'){
     renderShards();
+    renderParts();
     renderPowerups();
     renderPendingWave();
     renderBossWarn();
@@ -3749,15 +4345,36 @@ function startGame(){
   initGame();
   hideAllOverlays();
   AudioSys.playBgm('game'); /* 开始游戏后播放战斗音乐 */
+  AudioSys.startAmbient();  /* 月夜环境音 */
 }
 function goMenu(){
   initGame();
   G.state='menu';
   AudioSys.playBgm('title'); /* 标题界面播放 title 音乐 */
+  AudioSys.stopAmbient();
   const best=scoresOf(loadScores(),G.difficulty)[0];
   $('best-score').textContent=best?best.score:0;
+  renderMenuMeta();
   hide('exit-screen');hide('gameover-screen');hide('reward-screen');
   show('menu-screen');
+}
+/* 菜单元信息：章节、成就进度、字源铭刻、每日挑战 */
+function renderMenuMeta(){
+  const box=$('menu-meta');
+  if(!box)return;
+  const m=loadMeta();
+  const ch=currentChapter();
+  const achCount=Object.keys(m.achievements).length;
+  const insc=getInscribed();
+  const daily=m.dailyBest[todayStr()]||0;
+  let html='';
+  html+='<div class="mm-row"><span class="mm-label">章节</span>'+ch.name+' · '+ch.tip+'</div>';
+  html+='<div class="mm-row"><span class="mm-label">成就</span>'+achCount+'/'+ACHIEVEMENTS.length+(insc?' · 铭刻字「'+insc.char+'」':'')+'</div>';
+  html+='<div class="mm-row"><span class="mm-label">今日</span>挑战最佳 '+(daily||'—')+' 分</div>';
+  box.innerHTML=html;
+  /* 屏幕阅读器播报 */
+  const live=$('a11y-live');
+  if(live)live.textContent='当前章节 '+ch.name+'，成就 '+achCount+'/'+ACHIEVEMENTS.length+(insc?'，已铭刻字 '+insc.char:'')+'，今日挑战最佳 '+(daily||0)+' 分';
 }
 function renderScoreTable(list,hlEntry){
   const tb=$('score-table');
@@ -3786,9 +4403,54 @@ function showGameOver(){
   G.scoreList=addScore(entry);
   $('score-name').value=entry.name;
   renderScoreTable(G.scoreList,entry);
+  /* 元进度：累计统计 + 成就检查 + 每日挑战 */
+  const m=loadMeta();
+  const rs=G.runStats||{glyphs:0,radicals:0,bossKills:0};
+  m.totalRuns++;
+  m.totalGlyphs+=rs.glyphs;
+  m.totalRadicals+=rs.radicals;
+  m.bossKills=(m.bossKills||0)+rs.bossKills;
+  m.bestScore=Math.max(m.bestScore||0,G.score);
+  if(G.difficulty==='hell')m.hellSurvive=Math.max(m.hellSurvive||0,Math.floor(G.elapsed));
+  persistMeta();
+  const unlocked=checkAchievements(rs);
+  const newDaily=recordDaily(G.score);
+  showGameOverExtras(unlocked,newDaily,rs);
+  renderInscribeOption(rs);
   hide('menu-screen');hide('exit-screen');hide('reward-screen');
   show('gameover-screen');
   AudioSys.playBgm('end'); /* 结算画面播放 end 音乐 */
+  AudioSys.stopAmbient();
+}
+/* 结算附加信息：章节、成就解锁、每日挑战、铭刻提示 */
+function showGameOverExtras(unlocked,newDaily,rs){
+  const box=$('go-meta');
+  if(!box)return;
+  let html='';
+  if(G.chapter)html+='<div class="go-meta-row">章节 · '+G.chapter.name+'</div>';
+  html+='<div class="go-meta-row">本局命中 '+rs.glyphs+' 字 · 合体 '+rs.radicals+' 次 · 破 Boss '+rs.bossKills+' 位</div>';
+  if(newDaily)html+='<div class="go-meta-row" style="color:#8ce36b">★ 刷新当日挑战最佳</div>';
+  for(const a of unlocked)html+='<div class="go-meta-row" style="color:#ffd166">🏆 成就解锁 · '+a.name+'（'+a.desc+'）</div>';
+  box.innerHTML=html;
+}
+/* 铭刻选项：本局命中最多的字，可铭刻到下局携带其字义效果 */
+function renderInscribeOption(rs){
+  const box=$('go-inscribe');
+  if(!box)return;
+  const freq=rs.glyphFreq||{};
+  let bestChar=null,bestN=0;
+  for(const ch in freq){if(freq[ch]>bestN){bestN=freq[ch];bestChar=ch;}}
+  if(!bestChar||bestN<3){box.innerHTML='';return;}
+  const fx=glyphEffectOf(GLYPH_BY_CHAR.get(bestChar));
+  box.innerHTML='铭刻本局最熟悉的字「'+bestChar+'」（命中 '+bestN+' 次，字义 · '+(fx?fx.desc:'玄')+'），下局携带其力<br>'+
+    '<button class="btn ghost" id="btn-inscribe">✒ 铭刻此字</button>';
+  const btn=$('btn-inscribe');
+  if(btn)btn.addEventListener('click',()=>{
+    inscribeGlyph(bestChar,fx?fx.key:'arcane');
+    btn.textContent='已铭刻「'+bestChar+'」，下局生效';
+    btn.disabled=true;
+    AudioSys.play('powerup');
+  });
 }
 /* 结算：各类型击毁统计（数字滚动增加） */
 function renderGameOverStats(){
@@ -3921,13 +4583,27 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{G.keys={};G.touchAx={x:0,y:0};G.player&&(G.player.fireHold=false);});
 
 /* ------------------------------ 相机手势 ------------------------------ */
+/* 缩放惯性：滚轮/捏合目标缩放，每帧向目标平滑收敛，不跳变 */
+let zoomTarget=1,zoomAnchor=null;
 canvas.addEventListener('wheel',e=>{
   e.preventDefault();
   /* 连续缩放：每一格滚轮都是平滑倍率，没有跳档 */
   const step=e.deltaMode===1?16:e.deltaMode===2?W:1;
   const factor=Math.exp(-e.deltaY*step*0.0014);
-  zoomAt(CAM.scale*factor,e.clientX,e.clientY);
+  zoomTarget=clampScale(zoomTarget*factor);
+  zoomAnchor={x:e.clientX,y:e.clientY};
 },{passive:false});
+/* 双击/双指双击：战斗视角（1×跟随）与全景视角（最小缩放）切换 */
+let lastTap=0;
+function toggleView(){
+  if(isOverview()){
+    zoomTarget=clamp(1,minScale(),MAX_SCALE); /* 回到战斗视角 */
+  }else{
+    zoomTarget=minScale(); /* 全景 */
+  }
+  zoomAnchor={x:W/2,y:H/2};
+}
+canvas.addEventListener('dblclick',e=>{e.preventDefault();toggleView();});
 canvas.addEventListener('pointerdown',e=>{
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{canvas.setPointerCapture(e.pointerId);}catch(err){}
@@ -3946,10 +4622,9 @@ canvas.addEventListener('pointermove',e=>{
     const [a,b]=[...pointers.values()];
     const dist=Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
     const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-    const anchor=screenToWorld(mx,my);
-    CAM.scale=clampScale(pinch.scale*dist/pinch.dist);
-    CAM.x=Math.round(anchor.x-mx/CAM.scale);CAM.y=Math.round(anchor.y-my/CAM.scale);
-    clampCamera();syncMouseWorld();
+    /* 捏合缩放也走惯性目标 */
+    zoomTarget=clampScale(pinch.scale*dist/pinch.dist);
+    zoomAnchor={x:mx,y:my};
   }else if(pointers.size===1&&e.pointerType!=='mouse'){
     CAM.x+=(prev.x-e.clientX)/CAM.scale;
     CAM.y+=(prev.y-e.clientY)/CAM.scale;
@@ -3959,6 +4634,12 @@ canvas.addEventListener('pointermove',e=>{
 function endPointer(e){
   pointers.delete(e.pointerId);
   if(pointers.size<2)pinch=null;
+  /* 双指抬起 = 双指双击手势：切换视角 */
+  if(pointers.size===0&&e.pointerType!=='mouse'){
+    const now=performance.now();
+    if(now-lastTap<300)toggleView();
+    lastTap=now;
+  }
 }
 canvas.addEventListener('pointerup',endPointer);
 canvas.addEventListener('pointercancel',endPointer);
@@ -3998,6 +4679,17 @@ $('bgm-slider').addEventListener('input',e=>{
   AudioSys.init();
   AudioSys.setBgmVolume(e.target.value/100);
 });
+/* 可访问性：色盲辅助 / 减少动态效果（持久化到 localStorage） */
+const A11Y_KEY='lostMoonA11y.v1';
+let a11y={colorblind:false,reduceMotion:false};
+try{a11y=Object.assign(a11y,JSON.parse(localStorage.getItem(A11Y_KEY)||'{}'));}catch(e){}
+function persistA11y(){try{localStorage.setItem(A11Y_KEY,JSON.stringify(a11y));}catch(e){}}
+function bindA11y(){
+  const cbC=document.getElementById('cb-colorblind'),cbM=document.getElementById('cb-reduce-motion');
+  if(cbC){cbC.checked=a11y.colorblind;cbC.addEventListener('change',e=>{a11y.colorblind=e.target.checked;persistA11y();});}
+  if(cbM){cbM.checked=a11y.reduceMotion;cbM.addEventListener('change',e=>{a11y.reduceMotion=e.target.checked;persistA11y();});}
+}
+bindA11y();
 /* 难度选择 */
 const diffBtns=document.querySelectorAll('.diff-btn');
 function refreshDiff(){
@@ -4055,11 +4747,13 @@ initGame();
 G.state='menu';
 const bestEntry=scoresOf(loadScores(),G.difficulty)[0];
 $('best-score').textContent=bestEntry?bestEntry.score:0;
+renderMenuMeta();
 show('menu-screen');
 let last=performance.now();
 function loop(now){
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));
   last=now;
+  adaptResolution(now);
   update(dt);
   render();
   requestAnimationFrame(loop);
