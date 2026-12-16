@@ -28,9 +28,10 @@ if (JSON.stringify(sites.map(site => site.id)) !== JSON.stringify(IDS)) problems
 if (/moon|inkwave|月冕|大作战/i.test(JSON.stringify(sites))) problems.push('统一核心包含已下线站点')
 for (const render of [renderHeader, renderFooter, renderTabBar]) {
   const html = render({ currentSite: 'play' })
-  if (!html.includes('https://play.diuci.com/')) problems.push('核心组件未标记 Play 本站')
+  if (render === renderTabBar) { if (!html.includes('aria-current="page"')) problems.push('移动底栏未标记当前支柱') }
+  else if (!html.includes('https://play.diuci.com/')) problems.push('核心组件未标记 Play 本站')
   const tabs = [...html.matchAll(/class="([^"]*)"/g)].filter(match => match[1].split(/\s+/).includes('dc-tab')).length
-  if (render === renderTabBar && tabs !== 8) problems.push('移动底栏必须为八项')
+  if (render === renderTabBar && tabs !== 5) problems.push('移动底栏必须为五项')
 }
 const source = fs.readFileSync(path.join(ROOT, 'src/App.vue'), 'utf8')
 for (const name of ['SiteHeader', 'SiteFooter', 'MobileTabBar']) if (!source.includes(name)) problems.push('缺少核心组件 ' + name)

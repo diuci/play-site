@@ -30,7 +30,7 @@ try {
       play: [...document.querySelectorAll('a')].some(a => a.href === 'https://play.diuci.com/')
     }))
     if (home.nav !== 1 || home.foot !== 1 || !home.play || home.overflow) problems.push(`${width}px 游戏大厅外壳失败 ${JSON.stringify(home)}`)
-    if (width <= 768 && home.tabs !== 8) problems.push(`${width}px 底栏不是八项`)
+    if (width <= 768 && home.tabs !== 5) problems.push(`${width}px 底栏不是五格`)
     await page.goto(base + '/lost-moon/', { waitUntil: 'networkidle0' })
     const frame = page.frames().find(item => item.url().includes('/games/lost-moon/game.html'))
     if (!frame) { problems.push(`${width}px 游戏 iframe 未加载`); await page.close(); continue }
@@ -51,4 +51,4 @@ try {
   await browser.close()
 }
 if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
-console.log('[play] 浏览器 smoke 通过：大厅与游戏页 1180 / 820 / 390 / 375px，八站外壳与甲骨字弹正常')
+console.log('[play] 浏览器 smoke 通过：大厅与游戏页 1180 / 820 / 390 / 375px，五格外壳与甲骨字弹正常')
