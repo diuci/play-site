@@ -1,0 +1,227 @@
+// 四款文字游戏的纯逻辑：不碰 DOM、不读存储，全部可用固定随机数回放测试。
+
+export function shuffle(list, rng = Math.random) {
+  const a = list.slice()
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)]
+
+export function baseSyllable(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
+export function scoreGain(streak) {
+  return 10 + Math.min(Math.max(streak, 0), 5) * 2
+}
+
+/* ---------------- 飞花令 ---------------- */
+export const DAILY_CHARS = ['花', '月', '风', '春', '山', '水', '云', '雪', '江', '酒']
+
+/** 只保留汉字，忽略空格与标点，便于默写比对。 */
+export function toCjk(s) {
+  return String(s || '').replace(/[^\u4e00-\u9fff]/g, '')
+}
+
+/** 以北京时间为准的日期键 YYYY-MM-DD。 */
+export function dailyKey(date = new Date()) {
+  return new Date(date.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 10)
+}
+
+/** 每日令字：按日期种子从十个常用令字里轮换，同一天全站一致。 */
+export function dailyFeihuaChar(day) {
+  let h = 0
+  for (const ch of String(day)) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return DAILY_CHARS[h % DAILY_CHARS.length]
+}
+
+export function feihuaPool(lines, char) {
+  return lines.filter((l) => String(l.t).includes(char))
+}
+
+/** 判定一次默写：必须含令字、在诗库中、且本局未答过。 */
+export function judgeFeihua(input, char, lines, used = new Set()) {
+  const s = toCjk(input)
+  if (!s) return { ok: false, reason: 'empty' }
+  if (!s.includes(char)) return { ok: false, reason: 'no-char', text: s }
+  const line = lines.find((l) => toCjk(l.t) === s)
+  if (!line) return { ok: false, reason: 'not-found', text: s }
+  if (used.has(line.t)) return { ok: false, reason: 'used', line }
+  return { ok: true, line }
+}
+
+/** 按日期取一句尚未答过的提示句。 */
+export function feihuaHint(lines, char, used = new Set(), rng = Math.random) {
+  const pool = feihuaPool(lines, char).filter((l) => !used.has(l.t))
+  if (!pool.length) return null
+  const line = pick(pool, rng)
+  return { head: Array.from(line.t).slice(0, 2).join(''), author: line.author, title: line.title }
+}
+
+/* ---------------- 成语接龙 ---------------- */
+export function chengyuMeta(words) {
+  const map = new Map()
+  for (const w of words) {
+    const syl = String(w.pinyin || '').trim().split(/\s+/).filter(Boolean)
+    map.set(w.word, {
+      firstSyl: syl.length ? baseSyllable(syl[0]) : '',
+      lastSyl: syl.length ? baseSyllable(syl[syl.length - 1]) : '',
+    })
+  }
+  return map
+}
+
+export function linkKind(prev, next, meta) {
+  if (!prev || !next || prev.word === next.word) return null
+  if (prev.word[prev.word.length - 1] === next.word[0]) return 'same-char'
+  const a = meta.get(prev.word), b = meta.get(next.word)
+  if (a && b && a.lastSyl && a.lastSyl === b.firstSyl) return 'same-sound'
+  return null
+}
+
+export function chengyuSuccessors(words, word, meta = chengyuMeta(words)) {
+  return words.filter((w) => linkKind(word, w, meta))
+}
+
+function canChain(word, steps, words, meta, memo = new Map()) {
+  if (steps <= 0) return true
+  const key = word.word + '|' + steps
+  if (memo.has(key)) return memo.get(key)
+  const nexts = chengyuSuccessors(words, word, meta)
+  const ok = nexts.some((w) => canChain(w, steps - 1, words, meta, memo))
+  memo.set(key, ok)
+  return ok
+}
+
+export function buildChengyuRound(words, current, rng = Math.random, minStepsAfter = 0, meta = chengyuMeta(words)) {
+  const valid = chengyuSuccessors(words, current, meta)
+  if (!valid.length) return null
+  const memo = new Map()
+  const viable = minStepsAfter > 0 ? valid.filter((w) => canChain(w, minStepsAfter, words, meta, memo)) : valid
+  if (!viable.length) return null
+  const pool = viable
+  const correct = pick(pool, rng)
+  const validSet = new Set(valid.map((w) => w.word))
+  const invalid = words.filter((w) => !validSet.has(w.word) && w.word !== current.word)
+  if (invalid.length < 3) return null
+  const options = shuffle([
+    { ...correct, correct: true, kind: linkKind(current, correct, meta) },
+    ...shuffle(invalid, rng).slice(0, 3).map((w) => ({ ...w, correct: false, kind: null })),
+  ], rng)
+  return { current, options, answer: options.findIndex((o) => o.correct) }
+}
+
+export function buildChengyuRounds(words, rng = Math.random, count = 8) {
+  if (words.length < 4) return []
+  const meta = chengyuMeta(words)
+  const memo = new Map()
+  const deepStarters = words.filter((w) => canChain(w, count, words, meta, memo))
+  const starters = deepStarters.length ? deepStarters : words.filter((w) => chengyuSuccessors(words, w, meta).length > 0)
+  if (!starters.length) return []
+  const rounds = []
+  let current = pick(starters, rng)
+  let guard = 0
+  while (rounds.length < count && guard < count * 30) {
+    guard++
+    const minAfter = count - 1 - rounds.length
+    const r = buildChengyuRound(words, current, rng, minAfter, meta)
+    if (!r) { current = pick(starters, rng); continue }
+    rounds.push(r)
+    current = r.options[r.answer]
+  }
+  return rounds
+}
+
+/* ---------------- 歇后语配对 / 对联拼配 ---------------- */
+export function buildXiehouyuRound(items, rng = Math.random, used = new Set()) {
+  const pool = items.filter((x) => !used.has(x.id))
+  if (pool.length < 4) return null
+  const item = pick(pool, rng)
+  const answers = new Set([item.answer])
+  const others = shuffle(items.filter((x) => x.id !== item.id && !answers.has(x.answer)), rng)
+  const decoys = []
+  for (const o of others) {
+    if (answers.has(o.answer)) continue
+    answers.add(o.answer)
+    decoys.push(o)
+    if (decoys.length === 3) break
+  }
+  if (decoys.length < 3) return null
+  const options = shuffle([
+    { text: item.answer, correct: true, note: item.note, category: item.category },
+    ...decoys.map((d) => ({ text: d.answer, correct: false, note: d.note, category: d.category })),
+  ], rng)
+  return { item, options, answer: options.findIndex((o) => o.correct) }
+}
+
+export function buildXiehouyuRounds(items, rng = Math.random, count = 8) {
+  const used = new Set()
+  const rounds = []
+  let guard = 0
+  while (rounds.length < count && guard < count * 20) {
+    guard++
+    const r = buildXiehouyuRound(items, rng, used)
+    if (!r) continue
+    used.add(r.item.id)
+    rounds.push(r)
+  }
+  return rounds
+}
+
+export function buildDuilianRound(items, rng = Math.random, used = new Set()) {
+  const pool = items.filter((x) => !used.has(x.id))
+  if (pool.length < 4) return null
+  const item = pick(pool, rng)
+  const lowers = new Set([item.lower])
+  // 尽量让干扰项与正确答案字数相近，逼玩家看对仗而不是数长度
+  const len = (s) => String(s).replace(/[^\u4e00-\u9fff]/g, '').length
+  const sameLen = shuffle(items.filter((x) => x.id !== item.id && len(x.lower) === len(item.lower)), rng)
+  const rest = shuffle(items.filter((x) => x.id !== item.id && len(x.lower) !== len(item.lower)), rng)
+  const decoys = []
+  for (const o of [...sameLen, ...rest]) {
+    if (lowers.has(o.lower)) continue
+    lowers.add(o.lower)
+    decoys.push(o)
+    if (decoys.length === 3) break
+  }
+  if (decoys.length < 3) return null
+  const options = shuffle([
+    { text: item.lower, correct: true, source: item.source, note: item.note, category: item.category },
+    ...decoys.map((d) => ({ text: d.lower, correct: false, source: d.source, note: d.note, category: d.category })),
+  ], rng)
+  return { item, options, answer: options.findIndex((o) => o.correct) }
+}
+
+export function buildDuilianRounds(items, rng = Math.random, count = 8) {
+  const used = new Set()
+  const rounds = []
+  let guard = 0
+  while (rounds.length < count && guard < count * 20) {
+    guard++
+    const r = buildDuilianRound(items, rng, used)
+    if (!r) continue
+    used.add(r.item.id)
+    rounds.push(r)
+  }
+  return rounds
+}
+
+export function bestKey(game) { return `diuci-play:${game}:best` }
+export function historyKey(game) { return `diuci-play:${game}:history` }
+
+export function summarize(answers, rounds) {
+  let score = 0, streak = 0, bestStreak = 0, correct = 0
+  const details = []
+  for (let i = 0; i < answers.length; i++) {
+    const ok = answers[i] && answers[i].choice === answers[i].answer
+    let gain = 0
+    if (ok) { gain = scoreGain(streak); score += gain; streak++; bestStreak = Math.max(bestStreak, streak); correct++ }
+    else streak = 0
+    details.push({ ...answers[i], ok, gain })
+  }
+  return { score, correct, total: rounds.length, answered: answers.length, bestStreak, details }
+}

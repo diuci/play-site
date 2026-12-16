@@ -40,6 +40,7 @@ jobs:
       - name: 核心与单元测试
         run: |
           npm run check:core
+          npm run check:games
           npm test
           npm run typecheck
       - name: 构建

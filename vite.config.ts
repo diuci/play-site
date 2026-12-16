@@ -16,7 +16,11 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        game: fileURLToPath(new URL('./lost-moon/index.html', import.meta.url))
+        game: fileURLToPath(new URL('./lost-moon/index.html', import.meta.url)),
+        feihua: fileURLToPath(new URL('./feihua/index.html', import.meta.url)),
+        chengyu: fileURLToPath(new URL('./chengyu/index.html', import.meta.url)),
+        xiehouyu: fileURLToPath(new URL('./xiehouyu/index.html', import.meta.url)),
+        duilian: fileURLToPath(new URL('./duilian/index.html', import.meta.url))
       }
     }
   }
