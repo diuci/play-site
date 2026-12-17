@@ -6,7 +6,15 @@ import { renderFooter, renderHeader, renderTabBar } from '../vendor/diuci-core/r
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const IDS = ['home', 'k12', 'ciju', 'jiagu', 'lian', 'zimi', 'handle', 'play']
-const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+const sha256 = file => {
+  let buf = fs.readFileSync(file)
+  // 文本按 LF 规范化后哈希：Windows 工作区 CRLF 与 Linux CI / Git 远端 LF 必须得到同一摘要
+  if (!buf.includes(0)) {
+    const text = buf.toString('utf8')
+    if (text.includes('\r\n')) buf = Buffer.from(text.replace(/\r\n/g, '\n'), 'utf8')
+  }
+  return crypto.createHash('sha256').update(buf).digest('hex')
+}
 function walk(dir) {
   if (!fs.existsSync(dir)) return []
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -49,3 +57,4 @@ for (const rel of ['index.html', 'lost-moon/index.html']) {
 }
 if (problems.length) throw new Error(problems.join('\n'))
 console.log(`[ok] check-core：${lock.version} vendor 哈希一致，八站/组件/主题契约通过`)
+
