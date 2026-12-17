@@ -156,9 +156,9 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="moveBtn" aria-label="移动摇杆"><div id="moveKnob"></div></div>
+<div id="moveBtn" role="group" aria-label="移动摇杆"><div id="moveKnob"></div></div>
 <button id="atkBtn" type="button" aria-label="发射字弹">字弹</button>
-<div id="skillBtns" aria-label="技能按钮">
+<div id="skillBtns" role="group" aria-label="技能按钮">
   <button id="blinkBtn" type="button" aria-label="闪现">闪现<span class="cd">就绪</span></button>
   <button id="bombBtn" type="button" aria-label="雷纹炸弹">炸弹<span class="cd">×0</span></button>
   <button id="stormBtn" type="button" aria-label="万字风暴">风暴<span class="cd">0/300</span></button>
@@ -185,26 +185,26 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
       <span style="color:#ffd166">Boss 强化与字形、字义、甲骨相关，可叠加升级</span><br>
       <span style="color:#ff4757">⚠ 狂潮 / 贯穿阵列 / 磐石阵列 / Boss 多阶段，务必活用炸弹与闪现</span>
     </div>
-    <button class="btn btn-big" id="btn-start">▶ 开始游戏</button><br>
+    <button type="button" class="btn btn-big" id="btn-start">▶ 开始游戏</button><br>
     <a class="btn ghost" href="/" target="_top">返回游玩大厅</a>
     <div class="diff-row">
       <span>难度</span>
-      <button class="btn ghost diff-btn" data-diff="easy">启字 · 1–4画</button>
-      <button class="btn ghost diff-btn" data-diff="normal">识字 · 5–7画</button>
-      <button class="btn ghost diff-btn" data-diff="hard">铭文 · 8–10画</button>
-      <button class="btn ghost diff-btn" data-diff="hell">古篆 · 10画以上</button>
+      <button type="button" class="btn ghost diff-btn" data-diff="easy">启字 · 1–4画</button>
+      <button type="button" class="btn ghost diff-btn" data-diff="normal">识字 · 5–7画</button>
+      <button type="button" class="btn ghost diff-btn" data-diff="hard">铭文 · 8–10画</button>
+      <button type="button" class="btn ghost diff-btn" data-diff="hell">古篆 · 10画以上</button>
     </div>
     <div class="vol-row">
-      音效音量
+      <label for="sfx-slider">音效音量</label>
       <input type="range" id="sfx-slider" min="0" max="100" value="70">
     </div>
     <div class="vol-row">
-      音乐音量
+      <label for="bgm-slider">音乐音量</label>
       <input type="range" id="bgm-slider" min="0" max="100" value="40">
     </div>
     <div class="vol-row a11y-row">
-      <label><input type="checkbox" id="cb-colorblind"> 色盲辅助（字义加形状标识）</label>
-      <label><input type="checkbox" id="cb-reduce-motion"> 减少动态效果</label>
+      <label for="cb-colorblind"><input type="checkbox" id="cb-colorblind"> 色盲辅助（字义加形状标识）</label>
+      <label for="cb-reduce-motion"><input type="checkbox" id="cb-reduce-motion"> 减少动态效果</label>
     </div>
     <div class="best">历史最高&nbsp;&nbsp;<b id="best-score">0</b></div>
     <div id="menu-meta" class="menu-meta"></div>
@@ -219,9 +219,9 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
 <div id="exit-screen" class="overlay hidden">
   <div class="panel small">
     <h2>游戏已暂停</h2>
-    <button class="btn" id="btn-resume">继续游戏</button><br>
-    <button class="btn ghost" id="btn-restart">重新开始</button>
-    <button class="btn ghost" id="btn-menu">返回主菜单</button>
+    <button type="button" class="btn" id="btn-resume">继续游戏</button><br>
+    <button type="button" class="btn ghost" id="btn-restart">重新开始</button>
+    <button type="button" class="btn ghost" id="btn-menu">返回主菜单</button>
     <a class="btn ghost" id="btn-exit-lobby" href="/" target="_top">退出游戏</a>
   </div>
 </div>
@@ -238,12 +238,12 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
     <div id="go-meta" class="go-meta"></div>
     <div id="go-inscribe" class="go-inscribe"></div>
     <div class="name-row">
-      玩家名&nbsp;<input id="score-name" maxlength="8" autocomplete="off">
-      <button class="btn ghost" id="btn-save" style="font-size:13px;padding:6px 14px">保存</button>
+      <label for="score-name">玩家名</label>&nbsp;<input id="score-name" maxlength="8" autocomplete="off">
+      <button type="button" class="btn ghost" id="btn-save" style="font-size:13px;padding:6px 14px">保存</button>
     </div>
     <table id="score-table"></table>
-    <button class="btn" id="btn-again">再来一局</button>
-    <button class="btn ghost" id="btn-menu2">返回主菜单</button>
+    <button type="button" class="btn" id="btn-again">再来一局</button>
+    <button type="button" class="btn ghost" id="btn-menu2">返回主菜单</button>
     <a class="btn ghost" href="/" target="_top">退出游戏</a>
   </div>
 </div>
@@ -1970,7 +1970,7 @@ function showReward(){
   const box=$('reward-options');
   let html='';
   for(const r of picks){
-    html+='<button class="btn reward-btn" data-id="'+r.id+'" style="width:200px;display:inline-block;vertical-align:top;margin:10px 6px;background:rgba(6,14,28,0.95);color:'+r.color+';border:2px solid '+r.color+';font-size:14px;box-shadow:0 0 16px '+r.color+'66;padding:14px 10px">'+
+    html+='<button type="button" class="btn reward-btn" data-id="'+r.id+'" style="width:200px;display:inline-block;vertical-align:top;margin:10px 6px;background:rgba(6,14,28,0.95);color:'+r.color+';border:2px solid '+r.color+';font-size:14px;box-shadow:0 0 16px '+r.color+'66;padding:14px 10px">'+
       '<div style="font-size:30px;line-height:1.4">'+r.icon+'</div>'+
       '<div style="font-size:16px">'+r.name+'</div>'+
       '<div style="font-size:11px;color:#aaccff;line-height:1.5">'+r.desc+'</div></button>';
@@ -4453,7 +4453,7 @@ function renderInscribeOption(rs){
   if(!bestChar||bestN<3){box.innerHTML='';return;}
   const fx=glyphEffectOf(GLYPH_BY_CHAR.get(bestChar));
   box.innerHTML='铭刻本局最熟悉的字「'+bestChar+'」（命中 '+bestN+' 次，字义 · '+(fx?fx.desc:'玄')+'），下局携带其力<br>'+
-    '<button class="btn ghost" id="btn-inscribe">✒ 铭刻此字</button>';
+    '<button type="button" class="btn ghost" id="btn-inscribe">✒ 铭刻此字</button>';
   const btn=$('btn-inscribe');
   if(btn)btn.addEventListener('click',()=>{
     inscribeGlyph(bestChar,fx?fx.key:'arcane');
