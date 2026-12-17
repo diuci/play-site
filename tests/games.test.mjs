@@ -5,6 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   buildChengyuRounds, buildXiehouyuRounds, buildDuilianRounds,
+  buildJiejuRounds, buildCuoziRounds,
   linkKind, chengyuMeta, scoreGain, summarize,
   DAILY_CHARS, toCjk, dailyKey, dailyFeihuaChar, feihuaPool, judgeFeihua, feihuaHint,
 } from '../src/games/logic.mjs'
@@ -12,6 +13,7 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const rj = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/games', name), 'utf8'))
 const feihua = rj('feihua.json'), chengyu = rj('chengyu.json'), xiehouyu = rj('xiehouyu.json'), duilian = rj('duilian.json')
+const jieju = rj('jieju.json'), cuozi = rj('cuozi.json')
 const manifest = rj('manifest.json')
 // 可复现的伪随机数：LCG
 const seeded = (seed = 1234567) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)
@@ -25,7 +27,13 @@ test('快照数量与 manifest 一致', () => {
   assert.ok(chengyu.length >= 1000)
   assert.ok(xiehouyu.length >= 1500)
   assert.ok(duilian.length >= 500)
+  assert.equal(jieju.length, manifest.counts.jieju)
+  assert.equal(cuozi.length, manifest.counts.cuozi)
+  assert.ok(jieju.length >= 300)
+  assert.ok(cuozi.length >= 20)
   assert.ok(feihua.every((x) => x.t && x.title && x.author))
+  assert.ok(jieju.every((x) => x.upper && x.lower && x.title && x.author && x.upper !== x.lower))
+  assert.ok(cuozi.every((x) => x.word !== x.wrong && x.word.length === 4 && x.wrong.length === 4 && x.tip))
 })
 
 test('飞花令每日令字：按日期种子轮换，诗库每个令字都有充足诗句', () => {
@@ -139,8 +147,30 @@ test('计分与结算：连击向上封顶，错题清零', () => {
   assert.equal(s.details[1].ok, false)
 })
 
-test('前后端入口契约：四个静态页与大厅入口俱全', () => {
-  for (const [id, title] of [['feihua', '飞花令'], ['chengyu', '成语接龙'], ['xiehouyu', '歇后语配对'], ['duilian', '对联拼配']]) {
+test('诗词接句与成语找错字：四选一唯一正确、答案可靠', () => {
+  for (const seed of [2, 7, 29, 101]) {
+    const rounds = buildJiejuRounds(jieju, seeded(seed), 8)
+    assert.equal(rounds.length, 8, `jieju seed ${seed}`)
+    for (const r of rounds) {
+      assert.equal(r.options.length, 4)
+      assert.equal(r.options.filter((o) => o.correct).length, 1)
+      assert.equal(r.options[r.answer].text, r.item.lower)
+      assert.equal(new Set(r.options.map((o) => o.text)).size, 4)
+    }
+    const cr = buildCuoziRounds(cuozi, seeded(seed), 8)
+    assert.equal(cr.length, 8, `cuozi seed ${seed}`)
+    for (const r of cr) {
+      assert.equal(r.options.length, 4)
+      assert.equal(r.options.filter((o) => o.correct).length, 1)
+      assert.equal(r.options[r.answer].text, r.item.word)
+      assert.equal(new Set(r.options.map((o) => o.text)).size, 4)
+      assert.ok(r.options.filter((o) => !o.correct).every((o) => o.note.includes('错字')))
+    }
+  }
+})
+
+test('前后端入口契约：七个静态页与大厅入口俱全', () => {
+  for (const [id, title] of [['feihua', '飞花令'], ['chengyu', '成语接龙'], ['xiehouyu', '歇后语配对'], ['duilian', '对联拼配'], ['chaizi', '拆字合体'], ['jieju', '诗词接句'], ['cuozi', '成语找错字']]) {
     const html = fs.readFileSync(path.join(ROOT, id, 'index.html'), 'utf8')
     assert.ok(html.includes(`data-game="${id}"`), id)
     assert.ok(html.includes('/src/game-main.ts'), id)
@@ -148,7 +178,7 @@ test('前后端入口契约：四个静态页与大厅入口俱全', () => {
     assert.ok(seo.includes(`rel: '${id}/index.html'`) && seo.includes(`https://play.diuci.com/${id}/`), id)
   }
   const app = fs.readFileSync(path.join(ROOT, 'src/App.vue'), 'utf8')
-  for (const href of ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/']) assert.ok(app.includes(`href="${href}"`) || app.includes(`href: '${href}'`) || app.includes(`href: "${href}"`))
+  for (const href of ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/', '/jieju/', '/cuozi/']) assert.ok(app.includes(`href="${href}"`) || app.includes(`href: '${href}'`) || app.includes(`href: "${href}"`))
   assert.ok(fs.readFileSync(path.join(ROOT, 'src/games/PlayGame.vue'), 'utf8').includes('localStorage'))
   const feihuaVue = fs.readFileSync(path.join(ROOT, 'src/games/FeihuaGame.vue'), 'utf8')
   assert.ok(feihuaVue.includes('localStorage') && feihuaVue.includes('dailyFeihuaChar') && feihuaVue.includes('data-feihua-input'))

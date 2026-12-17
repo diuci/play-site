@@ -7,7 +7,7 @@ import PlayGame from './PlayGame.vue'
 import FeihuaGame from './FeihuaGame.vue'
 import manifest from '../data/games/manifest.json'
 
-type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi'
+type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi' | 'jieju' | 'cuozi'
 const props = defineProps<{ game: GameId }>()
 
 const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: string; rules: string[]; links: { label: string; href: string }[]; tone: string }> = {
@@ -54,6 +54,24 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     lead: '一条字谜，四个候选字。看拆字、增损与会意，把谜面和谜底对上号。',
     rules: ['每局 8 题，谜面取自猜字谜真源库；', '四个选项里只有一个正确谜底，答后看谜种与出处；', '答对 +10 分，连击加成；支持每日挑战与练习模式；', '键盘按 1–4 作答，Enter 下一题，Esc / P 暂停。'],
     links: [{ label: '猜字谜 · 字谜工坊', href: 'https://zimi.diuci.com/' }, { label: '猜字谜 · 字谜清单', href: 'https://zimi.diuci.com/book/list' }, { label: '画甲骨 · 看看字形', href: 'https://jiagu.diuci.com/' }],
+    tone: 'gold',
+  },
+  jieju: {
+    kicker: '诗词接句 · 上句接下句',
+    title: '诗词接句',
+    seal: '句',
+    lead: '上句已出，下句待续。从四句诗里挑出同一首诗的原配下句，句句有出处。',
+    rules: ['每局 8 题，给出上句，四个选项里只有一个原配下句；', '干扰项尽量与正确下句字数相近，逼你看意境与平仄，而不是数长短；', '答对 +10 分，连击加成；答后显示作者、篇名与原句；', '键盘按 1–4 作答，Enter 下一题，Esc / P 暂停。'],
+    links: [{ label: '学语文 · 1200 篇古诗文', href: 'https://k12.diuci.com/' }, { label: '名句主题', href: 'https://k12.diuci.com/mingju' }, { label: '文学史时间线', href: 'https://diuci.com/literature/' }],
+    tone: 'peach',
+  },
+  cuozi: {
+    kicker: '成语找错字 · 易错字辨析',
+    title: '成语找错字',
+    seal: '正',
+    lead: '四个成语，只有一个写法完全正确。三个干扰项各藏着一个常见错别字，找出它。',
+    rules: ['每局 8 题，从学语文 20 条易错字表里出题；', '每题四个成语，三个错字选项分别来自其他易错成语；', '选出正确写法后，显示易错字口诀与出处；', '答对 +10 分，连击加成；键盘按 1–4 作答，Enter 下一题。'],
+    links: [{ label: '学语文 · 字词辨析', href: 'https://k12.diuci.com/zibian/' }, { label: '积累馆 · 成语典故', href: 'https://ciju.diuci.com/chengyu/' }, { label: '汉兜 · 形近字卡', href: 'https://handle.diuci.com/cards/' }],
     tone: 'gold',
   },
 }

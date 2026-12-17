@@ -68,7 +68,9 @@ const miniGames = [
   { href: '/chengyu/', seal: '龙', label: `首尾相衔 · ${fmt(counts.chengyu)} 成语`, title: '成语接龙', desc: '尾字接首字，同字优先、同音也算。八步连成一条龙，每一步都有出处与用法。', tags: ['同字 / 同音', '成语典故', '8 步一局'], tone: 'celadon' },
   { href: '/xiehouyu/', seal: '歇', label: `前句配后句 · ${fmt(counts.xiehouyu)} 组`, title: '歇后语配对', desc: '前半句是引子，后半句才是真意。四选一，把「泰山顶上散步」配上「没奔头」。', tags: ['四选一', '俗语积累', '8 题一局'], tone: 'gold' },
   { href: '/duilian/', seal: '联', label: `上联配下联 · ${fmt(counts.duilian)} 副`, title: '对联拼配', desc: '看字数、看对仗、看意境，从四副字数相近的下联里挑出原配，附出处与对仗提示。', tags: ['对仗语感', '名联典故', '8 题一局'], tone: 'ink' },
-  { href: '/chaizi/', seal: '字', label: '拆字合体 · 字谜四选一', title: '拆字合体', desc: '一条字谜，四个候选字。看拆字、增损与会意，把谜面和谜底对上号，支持每日挑战与练习模式。', tags: ['拆字增损', '字谜真源', '8 题一局'], tone: 'celadon' }
+  { href: '/chaizi/', seal: '字', label: '拆字合体 · 字谜四选一', title: '拆字合体', desc: '一条字谜，四个候选字。看拆字、增损与会意，把谜面和谜底对上号，支持每日挑战与练习模式。', tags: ['拆字增损', '字谜真源', '8 题一局'], tone: 'celadon' },
+  { href: '/jieju/', seal: '句', label: `上句接下句 · ${fmt(counts.jieju)} 对`, title: '诗词接句', desc: '给出上句，从四个下句里挑出同一首诗的原配。干扰项字数相近，考的是意境与语感。', tags: ['名句接龙', '出处提示', '8 题一局'], tone: 'peach' },
+  { href: '/cuozi/', seal: '正', label: '成语找错字 · 易错字专项', title: '成语找错字', desc: '四个成语只有一个没有错别字。干扰项全部来自学语文自产易错字表，答后看辨析口诀。', tags: ['错别字辨析', '易错字表', '8 题一局'], tone: 'gold' }
 ]
 
 </script>

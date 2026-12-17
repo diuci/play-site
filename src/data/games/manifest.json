@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "poemsExcluded": [
     "manjianghong-xiaozhujinghua"
   ],
@@ -8,13 +8,17 @@
     "chengyu": 1000,
     "xiehouyu": 1500,
     "duilian": 500,
-    "chaizi": 799
+    "chaizi": 799,
+    "jieju": 1500,
+    "cuozi": 20
   },
   "sha256": {
     "feihua": "7978cc6236385fed8a2880b74f20d86ae1a06e322c1c8fd65f73bc0458d64485",
     "chengyu": "021d5a2be726c62c148ae39dc3e235071d33a4bb0ee6fcb2958bd0be3f579a83",
     "xiehouyu": "e4de0632ee03f7a1e91ad7491ec614df73bb2040c7839f9f52bcd3f978e41771",
     "duilian": "228f84ac88f41896d9a3b3e1c3a4fcf138cf9a4e63bbc2e59c412cc0156796b1",
-    "chaizi": "1c7a49061f661c3af39481fc40dc4f5c1b53e99ef0fb8ab7c334280d6b52dc4e"
+    "chaizi": "1c7a49061f661c3af39481fc40dc4f5c1b53e99ef0fb8ab7c334280d6b52dc4e",
+    "jieju": "4697bdcd703e47ee9c6334b35baba8e7bce7dd98010da83e22c980432e37dfd7",
+    "cuozi": "0a1cbdfdbf59ff390d7ade5e1f068e49de734cf0a55f73e75d60a6eafee803f1"
   }
 }

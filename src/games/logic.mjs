@@ -245,6 +245,70 @@ export function buildChaiziRounds(items, rng = Math.random, count = 8) {
   return rounds
 }
 
+/* ---------------- 诗词接句 ---------------- */
+const hanLen = (s) => (String(s || '').match(/[\u3400-\u9fff]/g) || []).length
+
+export function buildJiejuRound(items, rng = Math.random, used = new Set()) {
+  const pool = items.filter((x) => !used.has(x.id))
+  if (pool.length < 4) return null
+  const item = pick(pool, rng)
+  const lowers = new Set([item.lower])
+  const sameLen = shuffle(items.filter((x) => x.id !== item.id && hanLen(x.lower) === hanLen(item.lower)), rng)
+  const rest = shuffle(items.filter((x) => x.id !== item.id && hanLen(x.lower) !== hanLen(item.lower)), rng)
+  const decoys = []
+  for (const o of [...sameLen, ...rest]) {
+    if (lowers.has(o.lower)) continue
+    lowers.add(o.lower)
+    decoys.push(o)
+    if (decoys.length === 3) break
+  }
+  if (decoys.length < 3) return null
+  const options = shuffle([
+    { text: item.lower, correct: true, author: item.author, title: item.title, dynasty: item.dynasty },
+    ...decoys.map((d) => ({ text: d.lower, correct: false, author: d.author, title: d.title, dynasty: d.dynasty })),
+  ], rng)
+  return { item, options, answer: options.findIndex((o) => o.correct) }
+}
+
+export function buildJiejuRounds(items, rng = Math.random, count = 8) {
+  const used = new Set()
+  const rounds = []
+  let guard = 0
+  while (rounds.length < count && guard < count * 20) {
+    guard++
+    const r = buildJiejuRound(items, rng, used)
+    if (!r) continue
+    used.add(r.item.id)
+    rounds.push(r)
+  }
+  return rounds
+}
+
+/* ---------------- 成语找错字 ---------------- */
+export function buildCuoziRounds(items, rng = Math.random, count = 8) {
+  if (!Array.isArray(items) || items.length < 4) return []
+  const order = shuffle(items, rng)
+  const rounds = []
+  for (let i = 0; i < Math.min(count, order.length); i++) {
+    const item = order[i]
+    const wrongs = []
+    const seen = new Set([item.word])
+    for (const other of shuffle(items, rng)) {
+      if (other.id === item.id || seen.has(other.wrong)) continue
+      seen.add(other.wrong)
+      wrongs.push(other)
+      if (wrongs.length === 3) break
+    }
+    if (wrongs.length < 3) continue
+    const options = shuffle([
+      { text: item.word, correct: true, note: item.tip },
+      ...wrongs.map((w) => ({ text: w.wrong, correct: false, note: `「${w.wrongChar}」是错字，正确写法是「${w.word}」` })),
+    ], rng)
+    rounds.push({ item, options, answer: options.findIndex((o) => o.correct) })
+  }
+  return rounds
+}
+
 export function bestKey(game) { return `diuci-play:${game}:best` }
 export function historyKey(game) { return `diuci-play:${game}:history` }
 

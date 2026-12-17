@@ -40,7 +40,9 @@ const GAMES = [
   { id: 'chengyu', name: '成语接龙', rounds: 8 },
   { id: 'xiehouyu', name: '歇后语配对', rounds: 8 },
   { id: 'duilian', name: '对联拼配', rounds: 8 },
-  { id: 'chaizi', name: '拆字合体', rounds: 8 }
+  { id: 'chaizi', name: '拆字合体', rounds: 8 },
+  { id: 'jieju', name: '诗词接句', rounds: 8 },
+  { id: 'cuozi', name: '成语找错字', rounds: 8 }
 ]
 
 try {
@@ -51,9 +53,9 @@ try {
     await page.setViewport({ width, height: 900 })
     await page.goto(base + '/', { waitUntil: 'networkidle0' })
     const home = await page.evaluate(() => ({
-      hubLinks: ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/'].filter(href => document.querySelector(`a[href="${href}"]`))
+      hubLinks: ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/', '/jieju/', '/cuozi/'].filter(href => document.querySelector(`a[href="${href}"]`))
     }))
-    if (home.hubLinks.length !== 6) problems.push(`${width}px 游戏大厅缺少入口：${home.hubLinks.join(',')}`)
+    if (home.hubLinks.length !== 8) problems.push(`${width}px 游戏大厅缺少入口：${home.hubLinks.join(',')}`)
     await shellCheck(page, width, '游戏大厅', errors)
     await page.goto(base + '/lost-moon/', { waitUntil: 'networkidle0' })
     await shellCheck(page, width, '遗失月冕', errors)
@@ -221,4 +223,4 @@ try {
   await browser.close()
 }
 if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
-console.log('[play] 浏览器 smoke 通过：大厅、月冕、飞花令（每日令字默写）、成语接龙、歇后语配对、对联拼配在 1180 / 820 / 390 / 375px 下外壳、玩法、键盘、结算与本地存储正常')
+console.log('[play] 浏览器 smoke 通过：大厅、月冕、飞花令（每日令字默写）与七款文字游戏在 1180 / 820 / 390 / 375px 下外壳、玩法、键盘、结算与本地存储正常')
