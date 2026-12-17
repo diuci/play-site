@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import SiteHeader from '../vendor/diuci-core/components/SiteHeader.vue'
 import SiteFooter from '../vendor/diuci-core/components/SiteFooter.vue'
 import MobileTabBar from '../vendor/diuci-core/components/MobileTabBar.vue'
@@ -8,6 +8,50 @@ const isGame = location.pathname.includes('/lost-moon/')
 const frame = ref<HTMLIFrameElement | null>(null)
 const shell = ref<HTMLDivElement | null>(null)
 const gameUrl = '/games/lost-moon/game.html'
+const playing = ref(false)
+const muted = ref(false)
+const isFullscreen = ref(false)
+
+function sendGame(cmd: string) {
+  try {
+    frame.value?.contentWindow?.postMessage({ type: 'lost-moon:cmd', cmd }, '*')
+  } catch (e) {}
+}
+
+function togglePause() {
+  sendGame(playing.value ? 'pause' : 'resume')
+}
+
+function toggleMute() {
+  sendGame('toggle-mute')
+}
+
+function onGameMessage(event: MessageEvent) {
+  const data = event.data
+  if (!data || data.type !== 'lost-moon:state') return
+  playing.value = data.playing === true
+  muted.value = data.muted === true
+}
+
+function syncFullscreen() {
+  isFullscreen.value = document.fullscreenElement === shell.value
+}
+
+async function fullscreen() {
+  const target = shell.value
+  if (!target) return
+  if (document.fullscreenElement) await document.exitFullscreen()
+  else await target.requestFullscreen()
+}
+
+onMounted(() => {
+  window.addEventListener('message', onGameMessage)
+  document.addEventListener('fullscreenchange', syncFullscreen)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('message', onGameMessage)
+  document.removeEventListener('fullscreenchange', syncFullscreen)
+})
 
 const gameTags = ['甲骨字弹', '像素庭院', '笔画进阶', '键盘 / 触屏']
 const facts = [
@@ -19,33 +63,28 @@ const miniGames = [
   { href: '/feihua/', seal: '令', label: '每日一令 · 限时 60 秒', title: '飞花令', desc: '今日令字一出，满座寻诗。六十秒内默写含令字的诗句，须出自站内 500 篇诗文，同一句不能重复。', tags: ['每日令字', '默写挑战', '60 秒一局'], tone: 'peach' },
   { href: '/chengyu/', seal: '龙', label: '首尾相衔 · 150 成语', title: '成语接龙', desc: '尾字接首字，同字优先、同音也算。八步连成一条龙，每一步都有出处与用法。', tags: ['同字 / 同音', '成语典故', '8 步一局'], tone: 'celadon' },
   { href: '/xiehouyu/', seal: '歇', label: '前句配后句 · 500 组', title: '歇后语配对', desc: '前半句是引子，后半句才是真意。四选一，把「泰山顶上散步」配上「没奔头」。', tags: ['四选一', '俗语积累', '8 题一局'], tone: 'gold' },
-  { href: '/duilian/', seal: '联', label: '上联配下联 · 120 副', title: '对联拼配', desc: '看字数、看对仗、看意境，从四副字数相近的下联里挑出原配，附出处与对仗提示。', tags: ['对仗语感', '名联典故', '8 题一局'], tone: 'ink' }
+  { href: '/duilian/', seal: '联', label: '上联配下联 · 120 副', title: '对联拼配', desc: '看字数、看对仗、看意境，从四副字数相近的下联里挑出原配，附出处与对仗提示。', tags: ['对仗语感', '名联典故', '8 题一局'], tone: 'ink' },
+  { href: '/chaizi/', seal: '字', label: '拆字合体 · 字谜四选一', title: '拆字合体', desc: '一条字谜，四个候选字。看拆字、增损与会意，把谜面和谜底对上号，支持每日挑战与练习模式。', tags: ['拆字增损', '字谜真源', '8 题一局'], tone: 'celadon' }
 ]
 
-async function fullscreen() {
-  const target = shell.value
-  if (!target) return
-  if (document.fullscreenElement) await document.exitFullscreen()
-  else await target.requestFullscreen()
-}
 </script>
 
 <template>
   <div class="play-shell" :class="{ 'on-game': isGame }">
     <SiteHeader current-site="play" />
 
-    <main v-if="!isGame" class="dc-page-in play-main">
+    <main v-if="!isGame" class="dc-page-in play-main" id="main-content" tabindex="-1">
       <section class="hub-hero dc-container">
         <div class="hero-copy">
-          <span class="play-kicker">中文游戏乐园 · 五款游戏</span>
+          <span class="play-kicker">中文游戏乐园 · 六款游戏</span>
           <h1>玩中文，<br>也玩得认真。</h1>
-          <p>一枚甲骨字弹，一场飞花令，一条成语龙，一副歇后语，一对老对联。全部打开就玩：不用注册，没有下载，成绩只记在自己的浏览器里。</p>
+          <p>一枚甲骨字弹，一场飞花令，一条成语龙，一副歇后语，一对老对联，还有拆字合体。全部打开就玩：不用注册，没有下载，成绩只记在自己的浏览器里。</p>
           <div class="hero-actions">
             <a class="dc-button" href="/lost-moon/">开始月冕突围</a>
             <a class="dc-chip" href="/feihua/">先玩飞花令</a>
           </div>
           <div class="hero-stats" aria-label="游戏乐园概览">
-            <div><b>5</b><span>款游戏</span></div>
+            <div><b>6</b><span>款游戏</span></div>
             <div><b>2,494</b><span>句诗文</span></div>
             <div><b>770</b><span>条成语俗语</span></div>
             <div><b>0</b><span>注册 / 下载</span></div>
@@ -113,7 +152,7 @@ async function fullscreen() {
           <h1>遗失月冕 <small>甲骨突围</small></h1>
           <p>发射甲骨字弹，守住月冕庭院。字越复杂，火力越强。</p>
         </div>
-        <button class="dc-button game-fullscreen" type="button" @click="fullscreen">全屏游玩</button>
+        <button class="dc-button game-fullscreen" type="button" @click="fullscreen">{{ isFullscreen ? '退出全屏' : '全屏游玩' }}</button>
       </section>
 
       <section class="game-card dc-container is-playing">
@@ -126,6 +165,11 @@ async function fullscreen() {
             allow="fullscreen; autoplay"
             allowfullscreen
           ></iframe>
+          <div class="game-float" role="group" aria-label="游戏快捷控制">
+            <button type="button" class="game-float-btn" :aria-pressed="playing" @click="togglePause">{{ playing ? '暂停' : '继续' }}</button>
+            <button type="button" class="game-float-btn" :aria-pressed="muted" @click="toggleMute">{{ muted ? '取消静音' : '静音' }}</button>
+            <a class="game-float-btn" href="/">返回乐园</a>
+          </div>
         </div>
       </section>
     </template>
@@ -160,7 +204,7 @@ async function fullscreen() {
 .feature-game:hover{transform:translateY(-2px)}
 .feature-cover{position:relative;min-height:100%;background:#0b0810}
 .feature-cover img{width:100%;height:100%;object-fit:cover;display:block}
-.cover-badge{position:absolute;left:18px;top:18px;padding:6px 13px;border-radius:999px;background:var(--gold);color:#241a08;font-family:var(--round);font-size:13px}
+.cover-badge{position:absolute;left:18px;top:18px;padding:6px 13px;border-radius:999px;background:var(--gold);color:var(--on-accent);font-family:var(--round);font-size:13px}
 .feature-info{padding:26px}
 .game-label{color:var(--cinnabar);font-family:var(--round);font-size:13px;letter-spacing:.08em}
 .feature-info h3{font-family:var(--round);font-size:var(--dc-fs-h3);margin:6px 0 0;line-height:1.35}
@@ -175,7 +219,7 @@ async function fullscreen() {
 .mini-card{display:flex;flex-direction:column;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--card-grad);box-shadow:0 4px 0 var(--line);text-decoration:none;color:inherit;transition:transform .16s ease,border-color .16s ease}
 .mini-card:hover{transform:translateY(-3px);border-color:var(--cinnabar)}
 .mini-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.mini-seal{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--cinnabar);color:#fff8ec;font-family:var(--brush);font-size:26px;line-height:1}
+.mini-seal{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--cinnabar);color:var(--on-accent);font-family:var(--brush);font-size:26px;line-height:1}
 .mini-card.tone-celadon .mini-seal{background:var(--celadon)}
 .mini-card.tone-gold .mini-seal{background:var(--gold);color:#241a08}
 .mini-card.tone-ink .mini-seal{background:var(--ink)}
@@ -198,8 +242,13 @@ async function fullscreen() {
 .crumb{display:flex;gap:8px;color:var(--ink-faint);font-size:13px}
 .crumb a{color:var(--cinnabar)}
 .game-card{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--card-grad);box-shadow:0 5px 0 var(--line),var(--shadow)}
-.game-frame-wrap{background:#0b0810;padding:10px}
+.game-frame-wrap{background:#0b0810;padding:10px;position:relative}
 .game-frame{display:block;width:100%;height:calc(100dvh - 210px);min-height:min(520px,calc(100dvh - 120px));border:0;border-radius:20px;background:#0b0810}
+.game-float{display:none;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:20;gap:8px;align-items:center;justify-content:center;padding:5px;border-radius:999px;background:rgba(10,8,18,.82);border:1px solid rgba(255,209,102,.45);backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.game-float-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:6px 14px;border:1px solid rgba(255,209,102,.5);border-radius:999px;background:rgba(28,20,44,.86);color:#ffe6a8;font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.game-float-btn[aria-pressed="true"]{background:rgba(255,209,102,.26);color:#fff6d8}
+.game-float-btn:hover,.game-float-btn:focus-visible{border-color:#ffd166;color:#fff}
+.game-frame-wrap:fullscreen .game-float{display:flex}
 .game-frame-wrap:fullscreen{width:100vw;height:100vh;padding:0;background:#0b0810}
 .game-frame-wrap:fullscreen .game-frame{width:100%;height:100%;border-radius:0}
 .play-shell.on-game .game-heading{padding-block:12px}
@@ -220,6 +269,7 @@ async function fullscreen() {
   .game-card{border-radius:22px}
   .game-frame-wrap{padding:6px}
   .game-frame{height:calc(100dvh - 190px);min-height:min(500px,calc(100dvh - 110px));border-radius:16px}
+  .game-float{display:flex;top:calc(12px + env(safe-area-inset-top,0px))}
   .play-shell.on-game .game-heading{display:none}
   .play-shell.on-game .game-frame-wrap{position:fixed;inset:0;z-index:10000;padding:0}
   .play-shell.on-game .game-frame{height:100dvh;min-height:0;border-radius:0}
@@ -233,6 +283,7 @@ async function fullscreen() {
   .play-shell.on-game .game-heading{display:none}
   .play-shell.on-game .game-frame-wrap{position:fixed;inset:0;z-index:10000;padding:0}
   .play-shell.on-game .game-frame{height:100dvh;min-height:0;border-radius:0}
+  .game-float{display:flex}
 }
 @media(prefers-reduced-motion:reduce){
   .play-shell *{transition:none!important}

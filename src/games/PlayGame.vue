@@ -1,22 +1,43 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
-  buildChengyuRounds, buildXiehouyuRounds, buildDuilianRounds,
+  buildChengyuRounds, buildXiehouyuRounds, buildDuilianRounds, buildChaiziRounds,
   scoreGain, bestKey, historyKey,
 } from './logic.mjs'
 import chengyuData from '../data/games/chengyu.json'
 import xiehouyuData from '../data/games/xiehouyu.json'
 import duilianData from '../data/games/duilian.json'
+import chaiziData from '../data/games/chaizi.json'
+import { setGameRecord, getGameRecord, recordRecent } from '../../vendor/diuci-core/runtime/progress.mjs'
 
-type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian'
+type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi'
 const props = defineProps<{ game: GameId }>()
 
 const LIMIT_SECONDS = 60
 const ROUNDS = 8
-const gameLabels: Record<GameId, string> = { feihua: '飞花令', chengyu: '成语接龙', xiehouyu: '歇后语配对', duilian: '对联拼配' }
-const wrongLabels: Record<GameId, string> = { feihua: '这句里没有令字', chengyu: '这题没接上', xiehouyu: '没配对上', duilian: '没对上原配' }
+const gameLabels: Record<GameId, string> = { feihua: '飞花令', chengyu: '成语接龙', xiehouyu: '歇后语配对', duilian: '对联拼配', chaizi: '拆字合体' }
+const wrongLabels: Record<GameId, string> = { feihua: '这句里没有令字', chengyu: '这题没接上', xiehouyu: '没配对上', duilian: '没对上原配', chaizi: '没拆对字' }
 
 const phase = ref<'idle' | 'playing' | 'done'>('idle')
+const practiceMode = ref(false)
+const dailyMode = ref(false)
+const paused = ref(false)
+let pausedAt = 0
+const todayStr = computed(() => {
+  const d = new Date(Date.now() + 8 * 3600 * 1000)
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`
+})
+function seededRng(text: string) {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  return () => {
+    h += 0x6D2B79F5
+    let t = h
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 const rounds = ref<any[]>([])
 const idx = ref(0)
 const answers = ref<any[]>([])
@@ -69,12 +90,20 @@ function saveStore(rec: any) {
     history.value = [rec, ...history.value].slice(0, 5)
     localStorage.setItem(historyKey(props.game), JSON.stringify(history.value))
   } catch { /* 无痕模式：不阻断游戏 */ }
+  try {
+    const prev = getGameRecord('play', props.game) || {}
+    const titles: Record<string, string> = { chengyu: '成语接龙', xiehouyu: '歇后语配对', duilian: '对联拼配', chaizi: '拆字合体' }
+    setGameRecord('play', props.game, { best: Math.max(Number(prev.best) || 0, score.value), lastScore: score.value, plays: (Number(prev.plays) || 0) + 1, lastAt: Date.now() })
+    recordRecent('play', { type: 'game', id: props.game, title: titles[props.game] || props.game, url: '/' + props.game + '/', sub: '游戏战绩' })
+  } catch { /* 存储不可用时静默降级 */ }
 }
 
 function genRounds(): any[] {
-  if (props.game === 'chengyu') return buildChengyuRounds(chengyuData as any, Math.random, ROUNDS)
-  if (props.game === 'xiehouyu') return buildXiehouyuRounds(xiehouyuData as any, Math.random, ROUNDS)
-  return buildDuilianRounds(duilianData as any, Math.random, ROUNDS)
+  const rng = dailyMode.value ? seededRng(`${props.game}:${todayStr.value}`) : Math.random
+  if (props.game === 'chengyu') return buildChengyuRounds(chengyuData as any, rng, ROUNDS)
+  if (props.game === 'xiehouyu') return buildXiehouyuRounds(xiehouyuData as any, rng, ROUNDS)
+  if (props.game === 'chaizi') return buildChaiziRounds(chaiziData as any, rng, ROUNDS)
+  return buildDuilianRounds(duilianData as any, rng, ROUNDS)
 }
 function stopTimer() { if (timer) { clearInterval(timer); timer = null } }
 function startTimer() {
@@ -85,15 +114,31 @@ function startTimer() {
     if (phase.value === 'playing' && props.game === 'feihua' && LIMIT_SECONDS - Math.floor((nowTick.value - startedAt.value) / 1000) <= 0) finish()
   }, 200)
 }
-function start() {
+function start(daily = false) {
+  dailyMode.value = daily
+  practiceMode.value = daily ? false : practiceMode.value
   const list = genRounds()
   rounds.value = list
   idx.value = 0; answers.value = []; score.value = 0; streak.value = 0; bestStreak.value = 0
-  revealed.value = false; chosen.value = null; lastGain.value = 0; saved = false; liveText.value = ''
+  revealed.value = false; chosen.value = null; lastGain.value = 0; saved = false; paused.value = false; liveText.value = ''
   if (!list.length) return
   phase.value = 'playing'
   startTimer()
-  liveText.value = `第 1 题，共 ${list.length} 题`
+  liveText.value = `第 1 题，共 ${list.length} 题${daily ? '（每日挑战）' : practiceMode.value ? '（练习模式）' : ''}`
+}
+function togglePause() {
+  if (phase.value !== 'playing') return
+  if (paused.value) {
+    paused.value = false
+    if (pausedAt) { startedAt.value += Date.now() - pausedAt; pausedAt = 0 }
+    startTimer()
+    liveText.value = '已继续。'
+  } else {
+    paused.value = true
+    pausedAt = Date.now()
+    stopTimer()
+    liveText.value = '已暂停。'
+  }
 }
 function choose(i: number) {
   if (phase.value !== 'playing' || revealed.value || chosen.value !== null) return
@@ -124,15 +169,16 @@ function finish() {
   stopTimer(); finishedAt.value = Date.now(); phase.value = 'done'
   if (!saved) {
     saved = true
-    saveStore({ date: new Date().toISOString().slice(0, 10), score: score.value, correct: answers.value.filter((a) => a.ok).length, total: total.value, bestStreak: bestStreak.value, seconds: Math.max(0, Math.floor((finishedAt.value - startedAt.value) / 1000)) })
+    saveStore({ date: todayStr.value, score: score.value, correct: answers.value.filter((a) => a.ok).length, total: total.value, bestStreak: bestStreak.value, seconds: Math.max(0, Math.floor((finishedAt.value - startedAt.value) / 1000)), daily: dailyMode.value, practice: practiceMode.value })
   }
   liveText.value = `本局结束，得分 ${score.value}`
 }
-function reset() { stopTimer(); phase.value = 'idle'; rounds.value = []; idx.value = 0; answers.value = []; revealed.value = false; chosen.value = null; lastGain.value = 0; score.value = 0; streak.value = 0; bestStreak.value = 0 }
+function reset() { stopTimer(); phase.value = 'idle'; paused.value = false; pausedAt = 0; rounds.value = []; idx.value = 0; answers.value = []; revealed.value = false; chosen.value = null; lastGain.value = 0; score.value = 0; streak.value = 0; bestStreak.value = 0 }
 
 function optionText(r: any, o: any) {
   if (props.game === 'feihua') return o.t
   if (props.game === 'chengyu') return o.word
+  if (props.game === 'chaizi') return o.text
   return o.text
 }
 function explain(r: any, o: any) {
@@ -146,12 +192,17 @@ function explain(r: any, o: any) {
     if (!o.correct) return `「${o.text}」接不上「${r.item.riddle}」；正确搭配是「${r.item.full}」。`
     return `「${r.item.full}」${r.item.note ? '——' + r.item.note : ''}`
   }
+  if (props.game === 'chaizi') {
+    if (!o.correct) return `「${o.text}」不是这条谜面的谜底；正确答案是「${r.item.answer}」。`
+    return `谜面「${r.item.riddle}」打一字，谜底是「${r.item.answer}」（${r.item.type}${r.item.subtype ? ' · ' + r.item.subtype : ''}）。出处：${r.item.era || '传统'}·${r.item.author || '佚名'}字谜。`
+  }
   if (!o.correct) return `「${o.text}」不是原配下联；原配是「${r.options[r.answer].text}」。`
   return `${r.item.source ? '出处：' + r.item.source + '。' : ''}${r.item.note || ''}`
 }
 function optionMeta(o: any) {
   if (props.game === 'chengyu') return o.pinyin
   if (props.game === 'feihua') return revealed.value ? `${o.dynasty ? o.dynasty + '·' : ''}${o.author}《${o.title}》` : ''
+  if (props.game === 'chaizi') return ''
   if (props.game === 'xiehouyu') return ''
   return ''
 }
@@ -166,6 +217,8 @@ function onKey(e: KeyboardEvent) {
   if (e.metaKey || e.ctrlKey || e.altKey) return
   const tag = (e.target as HTMLElement | null)?.tagName
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+  if (phase.value === 'playing' && (e.key === 'Escape' || e.key.toLowerCase() === 'p')) { e.preventDefault(); togglePause(); return }
+  if (paused.value) return
   if (phase.value === 'idle' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); start(); return }
   if (phase.value === 'playing') {
     if (!revealed.value && ['1', '2', '3', '4'].includes(e.key)) {
@@ -188,15 +241,26 @@ watch(() => props.game, () => { reset(); loadStore() })
       <div class="hud-cell"><span class="hud-k">进度</span><b class="hud-v" data-hud="progress">{{ phase === 'idle' ? `0 / ${ROUNDS}` : progressText }}</b></div>
       <div class="hud-cell"><span class="hud-k">{{ game === 'feihua' ? '时限' : '计时' }}</span><b class="hud-v" :class="{ warn: game === 'feihua' && phase === 'playing' && remaining <= 10 }" data-hud="time">{{ phase === 'idle' ? (game === 'feihua' ? '60s' : '0s') : timeText }}</b></div>
       <div class="hud-cell hud-best"><span class="hud-k">最佳</span><b class="hud-v">{{ best }}</b></div>
+      <button v-if="phase === 'playing'" type="button" class="btn-ghost pause-btn" data-action="pause" :aria-pressed="paused" @click="togglePause">{{ paused ? '继续' : '暂停' }}</button>
+    </div>
+    <div v-if="paused && phase === 'playing'" class="board-pause" role="dialog" aria-modal="true" aria-label="已暂停">
+      <span class="start-mark" aria-hidden="true">歇</span>
+      <h2>已暂停</h2>
+      <p>计时和作答都已停下，准备好了再继续。按 Esc 或 P 也可以继续。</p>
+      <button type="button" class="btn-main" data-action="resume" @click="togglePause">继续答题 <span aria-hidden="true">→</span></button>
     </div>
 
     <!-- 开始界面 -->
     <div v-if="phase === 'idle'" class="board-start">
-      <div class="start-mark" aria-hidden="true">{{ game === 'feihua' ? '月' : game === 'chengyu' ? '成' : game === 'xiehouyu' ? '歇' : '对' }}</div>
+      <div class="start-mark" aria-hidden="true">{{ game === 'feihua' ? '月' : game === 'chengyu' ? '成' : game === 'xiehouyu' ? '歇' : game === 'chaizi' ? '字' : '对' }}</div>
       <h2>{{ gameLabels[game] }} · 准备开始</h2>
-      <p>{{ game === 'feihua' ? '60 秒内完成 8 道寻诗题，看看你能认出多少句含令字的诗。' : game === 'chengyu' ? '用同字或同音把八个成语首尾接成一条龙。' : game === 'xiehouyu' ? '八组歇后语，前句配后句，选出最准的那个意思。' : '八副对联，看对仗、看字数、看意境，为上联找原配下联。' }}</p>
-      <button type="button" class="btn-main" data-action="start" @click="start">开始一局 <span aria-hidden="true">→</span></button>
-      <p class="key-tip">键盘：Enter 开始 · 1–4 选答案 · Enter 下一题</p>
+      <p>{{ game === 'feihua' ? '60 秒内完成 8 道寻诗题，看看你能认出多少句含令字的诗。' : game === 'chengyu' ? '用同字或同音把八个成语首尾接成一条龙。' : game === 'xiehouyu' ? '八组歇后语，前句配后句，选出最准的那个意思。' : game === 'chaizi' ? '八条字谜，看拆合、会意与增损，从四个字里选出谜底。' : '八副对联，看对仗、看字数、看意境，为上联找原配下联。' }}</p>
+      <button type="button" class="btn-main" data-action="start" @click="start(false)">开始一局 <span aria-hidden="true">→</span></button>
+      <div class="start-extra">
+        <button type="button" class="btn-ghost" data-action="daily" @click="start(true)">每日挑战（{{ todayStr }}）</button>
+        <label class="mode-check"><input v-model="practiceMode" type="checkbox"> 练习模式（不计时）</label>
+      </div>
+      <p class="key-tip">键盘：Enter 开始 · 1–4 选答案 · Enter 下一题 · Esc / P 暂停</p>
       <div v-if="best > 0 || history.length" class="record-box">
         <div class="record-row"><span>本机最佳</span><b>{{ best }} 分</b></div>
         <ul v-if="history.length" class="record-list">
@@ -206,7 +270,7 @@ watch(() => props.game, () => { reset(); loadStore() })
     </div>
 
     <!-- 答题界面 -->
-    <div v-else-if="phase === 'playing' && round" class="board-play">
+    <div v-else-if="phase === 'playing' && round && !paused" class="board-play">
       <div class="progress-bar" aria-hidden="true">
         <i v-for="(_, i) in rounds" :key="i" :class="{ done: i < idx, now: i === idx, ok: answers[i]?.ok, bad: answers[i] && !answers[i].ok }"></i>
       </div>
@@ -240,8 +304,15 @@ watch(() => props.game, () => { reset(); loadStore() })
         <p class="prompt-sub">选出恰当地的后半句</p>
       </div>
 
+      <!-- 拆字合体 -->
+      <div v-else-if="game === 'chaizi'" class="prompt prompt-chaizi">
+        <span class="prompt-chip">{{ round.item.type }} · 拆字合体</span>
+        <p class="riddle-line">{{ round.item.riddle }}<em>——打一字</em></p>
+        <p class="prompt-sub">从四个字里选出这条谜面的谜底</p>
+      </div>
+
       <!-- 对联拼配 -->
-      <div v-else class="prompt prompt-duilian">
+      <div v-else-if="game === 'duilian'" class="prompt prompt-duilian">
         <div class="duilian-meta"><span class="prompt-chip">{{ round.item.category }}</span><span class="prompt-chip ghost">难度 {{ round.item.difficulty }}</span></div>
         <div class="scroll-pair">
           <span class="scroll-label">上联</span>
@@ -290,6 +361,7 @@ watch(() => props.game, () => { reset(); loadStore() })
     </div>
 
     <!-- 结算界面 -->
+    <div v-else-if="phase === 'playing' && paused" class="board-play board-play-paused" aria-hidden="true"></div>
     <div v-else-if="phase === 'done'" class="board-done" data-result>
       <div class="result-head">
         <span class="result-badge">{{ score >= 100 ? '诗兴大发' : score >= 70 ? '对答如流' : score >= 40 ? '渐入佳境' : '再接再厉' }}</span>
@@ -297,7 +369,7 @@ watch(() => props.game, () => { reset(); loadStore() })
         <p class="result-score" data-result-score>{{ score }}</p>
         <p class="result-sub">答对 {{ answers.filter(a => a.ok).length }} / {{ total }} 题 · 最高连击 {{ bestStreak }} · 用时 {{ elapsed }} 秒<span v-if="score >= best && score > 0"> · 刷新本机最佳！</span></p>
         <div class="result-actions">
-          <button type="button" class="btn-main" data-action="restart" @click="start">再来一局</button>
+          <button type="button" class="btn-main" data-action="restart" @click="start(false)">再来一局</button>
           <a class="btn-ghost" href="/">换一款游戏</a>
         </div>
       </div>
@@ -306,7 +378,7 @@ watch(() => props.game, () => { reset(); loadStore() })
         <h3>错题回看（{{ review.length }}）</h3>
         <ul class="review-list">
           <li v-for="it in review" :key="it.roundIdx">
-            <p class="rev-q">{{ it.roundIdx + 1 }}. <template v-if="game === 'feihua'">令字「{{ it.r.char }}」</template><template v-else-if="game === 'chengyu'">{{ it.r.current.word }} → ？</template><template v-else-if="game === 'xiehouyu'">{{ it.r.item.riddle }}——？</template><template v-else>{{ it.r.item.upper }} → ？</template></p>
+            <p class="rev-q">{{ it.roundIdx + 1 }}. <template v-if="game === 'feihua'">令字「{{ it.r.char }}」</template><template v-else-if="game === 'chengyu'">{{ it.r.current.word }} → ？</template><template v-else-if="game === 'xiehouyu'">{{ it.r.item.riddle }}——？</template><template v-else-if="game === 'chaizi'">{{ it.r.item.riddle }}——打一字？</template><template v-else>{{ it.r.item.upper }} → ？</template></p>
             <p class="rev-a"><span class="bad">你选：{{ optionText(it.r, it.picked) }}</span><span class="ok">正确：{{ optionText(it.r, it.right) }}</span></p>
             <p class="rev-exp">{{ it.explain }}</p>
           </li>

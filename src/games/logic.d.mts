@@ -17,6 +17,8 @@ export function buildXiehouyuRound(items: any[], rng?: () => number, used?: Set<
 export function buildXiehouyuRounds(items: any[], rng?: () => number, count?: number): any[]
 export function buildDuilianRound(items: any[], rng?: () => number, used?: Set<string>): any
 export function buildDuilianRounds(items: any[], rng?: () => number, count?: number): any[]
+export function buildChaiziRound(items: any[], rng?: () => number, used?: Set<string>): any
+export function buildChaiziRounds(items: any[], rng?: () => number, count?: number): any[]
 export function bestKey(game: string): string
 export function historyKey(game: string): string
 export function summarize(answers: any[], rounds: any[]): any

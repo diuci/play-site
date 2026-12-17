@@ -5,6 +5,7 @@ import {
   scoreGain, bestKey, historyKey,
 } from './logic.mjs'
 import feihuaData from '../data/games/feihua.json'
+import { setGameRecord, getGameRecord, recordRecent } from '../../vendor/diuci-core/runtime/progress.mjs'
 
 const LIMIT_SECONDS = 60
 const lines = feihuaData as any[]
@@ -13,6 +14,9 @@ const char = ref(dailyFeihuaChar(day.value))
 const poolCount = computed(() => feihuaPool(lines, char.value).length)
 
 const phase = ref<'idle' | 'playing' | 'done'>('idle')
+const practiceMode = ref(false)
+const paused = ref(false)
+let pausedAt = 0
 const input = ref('')
 const composing = ref(false)
 const used = ref<string[]>([])
@@ -39,9 +43,9 @@ const elapsed = computed(() => {
   return Math.max(0, Math.floor((end - startedAt.value) / 1000))
 })
 const remaining = computed(() => Math.max(0, LIMIT_SECONDS - elapsed.value))
-const timeText = computed(() => `剩余 ${String(remaining.value).padStart(2, '0')}s`)
-const progressPct = computed(() => `${(remaining.value / LIMIT_SECONDS) * 100}%`)
-const warn = computed(() => phase.value === 'playing' && remaining.value <= 10)
+const timeText = computed(() => practiceMode.value ? '不限时' : `剩余 ${String(remaining.value).padStart(2, '0')}s`)
+const progressPct = computed(() => practiceMode.value ? '100%' : `${(remaining.value / LIMIT_SECONDS) * 100}%`)
+const warn = computed(() => phase.value === 'playing' && !practiceMode.value && remaining.value <= 10)
 const badge = computed(() => {
   if (score.value >= 120) return '诗兴大发'
   if (score.value >= 80) return '出口成章'
@@ -63,6 +67,11 @@ function saveStore(rec: any) {
     history.value = [rec, ...history.value].slice(0, 5)
     localStorage.setItem(historyKey('feihua'), JSON.stringify(history.value))
   } catch { /* 无痕模式：不阻断游戏 */ }
+  try {
+    const prev = getGameRecord('play', 'feihua') || {}
+    setGameRecord('play', 'feihua', { best: Math.max(Number(prev.best) || 0, score.value), lastScore: score.value, plays: (Number(prev.plays) || 0) + 1, lastAt: Date.now() })
+    recordRecent('play', { type: 'game', id: 'feihua', title: '飞花令', url: '/feihua/', sub: '游戏战绩' })
+  } catch { /* 存储不可用时静默降级 */ }
 }
 function stopTimer() { if (timer) { clearInterval(timer); timer = null } }
 function startTimer() {
@@ -70,17 +79,28 @@ function startTimer() {
   startedAt.value = Date.now(); nowTick.value = Date.now()
   timer = setInterval(() => {
     nowTick.value = Date.now()
-    if (phase.value === 'playing' && LIMIT_SECONDS - Math.floor((nowTick.value - startedAt.value) / 1000) <= 0) finish()
+    if (phase.value === 'playing' && !practiceMode.value && LIMIT_SECONDS - Math.floor((nowTick.value - startedAt.value) / 1000) <= 0) finish()
   }, 100)
 }
 function focusInput() { nextTick(() => { try { inputEl.value?.focus() } catch { /* 忽略 */ } }) }
+function togglePause() {
+  if (phase.value !== 'playing') return
+  if (paused.value) {
+    paused.value = false
+    if (pausedAt) { startedAt.value += Date.now() - pausedAt; pausedAt = 0 }
+    startTimer(); focusInput(); liveText.value = '已继续。'
+  } else {
+    paused.value = true; pausedAt = Date.now(); stopTimer(); liveText.value = '已暂停。'
+  }
+}
 function start() {
   stopTimer()
+  paused.value = false; pausedAt = 0
   day.value = dailyKey(); char.value = dailyFeihuaChar(day.value)
   input.value = ''; used.value = []; answered.value = []; attempts.value = 0
   score.value = 0; streak.value = 0; bestStreak.value = 0
   feedback.value = null; hint.value = null; saved = false
-  liveText.value = `今日令字「${char.value}」，六十秒计时开始`
+  liveText.value = practiceMode.value ? `今日令字「${char.value}」，练习模式不限时` : `今日令字「${char.value}」，六十秒计时开始`
   phase.value = 'playing'
   startTimer()
   focusInput()
@@ -94,6 +114,7 @@ function finish() {
       date: day.value, char: char.value, score: score.value,
       correct: answered.value.length, tries: attempts.value,
       bestStreak: bestStreak.value, seconds: Math.floor((finishedAt.value - startedAt.value) / 1000),
+      practice: practiceMode.value,
     })
   }
   liveText.value = `本局结束，得分 ${score.value} 分，共默写 ${answered.value.length} 句`
@@ -145,7 +166,7 @@ function useHint() {
   focusInput()
 }
 function reset() {
-  stopTimer(); phase.value = 'idle'; input.value = ''; used.value = []; answered.value = []
+  stopTimer(); phase.value = 'idle'; paused.value = false; pausedAt = 0; input.value = ''; used.value = []; answered.value = []
   attempts.value = 0; score.value = 0; streak.value = 0; bestStreak.value = 0
   feedback.value = null; hint.value = null
 }
@@ -159,8 +180,9 @@ onUnmounted(stopTimer)
       <div class="hud-cell"><span class="hud-k">得分</span><b class="hud-v" data-hud="score">{{ score }}</b></div>
       <div class="hud-cell"><span class="hud-k">连击</span><b class="hud-v" data-hud="streak">{{ streak }}</b></div>
       <div class="hud-cell"><span class="hud-k">已答</span><b class="hud-v" data-hud="progress">{{ answered.length }} 句</b></div>
-      <div class="hud-cell"><span class="hud-k">时限</span><b class="hud-v" :class="{ warn }" data-hud="time">{{ phase === 'idle' ? '60s' : timeText }}</b></div>
+      <div class="hud-cell"><span class="hud-k">时限</span><b class="hud-v" :class="{ warn }" data-hud="time">{{ phase === 'idle' ? (practiceMode ? '不限时' : '60s') : timeText }}</b></div>
       <div class="hud-cell hud-best"><span class="hud-k">最佳</span><b class="hud-v">{{ best }}</b></div>
+      <button v-if="phase === 'playing'" type="button" class="btn-ghost pause-btn" data-action="pause" :aria-pressed="paused" @click="togglePause">{{ paused ? '继续' : '暂停' }}</button>
     </div>
     <div class="time-bar" aria-hidden="true"><span :class="{ warn }" :style="{ width: phase === 'idle' ? '100%' : progressPct }"></span></div>
 
@@ -171,6 +193,7 @@ onUnmounted(stopTimer)
       <p>从站内 2,494 句诗文里默写原句，含令字即可，同一句不能重复。答对 +10 分，连击每级再 +2（最高 +20）。</p>
       <p class="feihua-pool">今日诗库共 <b>{{ poolCount }}</b> 句可选 · 诗库随 500 篇古诗文同步</p>
       <button type="button" class="btn-main" data-action="start" @click="start">开始今日飞花令 <span aria-hidden="true">→</span></button>
+      <label class="mode-check"><input v-model="practiceMode" type="checkbox"> 练习模式（关闭倒计时）</label>
       <p class="key-tip">输入后按 Enter 提交，手机上用输入法直接打整句；想不起来可点「给个提示」。</p>
       <div v-if="best > 0 || history.length" class="record-box feihua-record">
         <div class="record-row"><span>本机最佳</span><b>{{ best }} 分</b></div>
@@ -178,6 +201,12 @@ onUnmounted(stopTimer)
       </div>
     </div>
 
+    <div v-if="paused && phase === 'playing'" class="board-pause" role="dialog" aria-modal="true" aria-label="已暂停">
+      <span class="start-mark" aria-hidden="true">{{ char }}</span>
+      <h2>已暂停</h2>
+      <p>计时已停，准备好的时候继续默写。</p>
+      <button type="button" class="btn-main" data-action="resume" @click="togglePause">继续答题 <span aria-hidden="true">→</span></button>
+    </div>
     <div v-else-if="phase === 'playing'" class="board-play feihua-play">
       <div class="prompt prompt-feihua">
         <span class="ling-seal" aria-hidden="true">{{ char }}</span>

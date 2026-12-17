@@ -22,7 +22,8 @@
   .controls{font-size:13px;color:rgba(255,255,255,0.72);line-height:2;margin-bottom:20px;text-align:left;display:inline-block}
   .btn{display:inline-block;padding:12px 34px;margin:6px 8px;cursor:pointer;font-family:inherit;font-size:18px;
     font-weight:bold;color:#04121f;background:linear-gradient(180deg,#7ef0ff,#00bfff);
-    border:none;border-radius:8px;box-shadow:0 0 18px rgba(0,191,255,0.5);transition:transform .1s,box-shadow .1s}
+    border:none;border-radius:8px;box-shadow:0 0 18px rgba(0,191,255,0.5);transition:transform .1s,box-shadow .1s;
+    text-decoration:none;line-height:1.35}
   .btn:hover{transform:translateY(-1px);box-shadow:0 0 28px rgba(0,191,255,0.85)}
   .btn.ghost{background:transparent;color:#9fd8ff;border:1px solid rgba(0,191,255,0.5);box-shadow:none;font-size:14px;padding:8px 20px}
   .btn.ghost:hover{color:#fff;border-color:#00bfff;transform:none}
@@ -185,6 +186,7 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
       <span style="color:#ff4757">⚠ 狂潮 / 贯穿阵列 / 磐石阵列 / Boss 多阶段，务必活用炸弹与闪现</span>
     </div>
     <button class="btn btn-big" id="btn-start">▶ 开始游戏</button><br>
+    <a class="btn ghost" href="/" target="_top">返回游玩大厅</a>
     <div class="diff-row">
       <span>难度</span>
       <button class="btn ghost diff-btn" data-diff="easy">启字 · 1–4画</button>
@@ -220,6 +222,7 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
     <button class="btn" id="btn-resume">继续游戏</button><br>
     <button class="btn ghost" id="btn-restart">重新开始</button>
     <button class="btn ghost" id="btn-menu">返回主菜单</button>
+    <a class="btn ghost" id="btn-exit-lobby" href="/" target="_top">退出游戏</a>
   </div>
 </div>
 
@@ -241,6 +244,7 @@ h1,h2{color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.55)}
     <table id="score-table"></table>
     <button class="btn" id="btn-again">再来一局</button>
     <button class="btn ghost" id="btn-menu2">返回主菜单</button>
+    <a class="btn ghost" href="/" target="_top">退出游戏</a>
   </div>
 </div>
 
@@ -4749,6 +4753,27 @@ const bestEntry=scoresOf(loadScores(),G.difficulty)[0];
 $('best-score').textContent=bestEntry?bestEntry.score:0;
 renderMenuMeta();
 show('menu-screen');
+let lastPosted={playing:null,muted:null};
+function postParentState(force){
+  try{
+    if(!window.parent||window.parent===window)return;
+    const playing=G.state==='playing', muted=!!G.muted;
+    if(!force&&playing===lastPosted.playing&&muted===lastPosted.muted)return;
+    lastPosted={playing,muted};
+    window.parent.postMessage({type:'lost-moon:state',playing,muted},'*');
+  }catch(e){}
+}
+window.addEventListener('message',e=>{
+  const d=e.data;
+  if(!d||d.type!=='lost-moon:cmd')return;
+  if(d.cmd==='pause'){
+    if(G.state==='playing'){G.state='exiting';show('exit-screen');}
+  }else if(d.cmd==='resume'){
+    if(G.state==='exiting'){G.state='playing';hide('exit-screen');}
+  }else if(d.cmd==='toggle-mute'){toggleMute();}
+  else if(d.cmd==='state'){postParentState(true);}
+  postParentState();
+});
 let last=performance.now();
 function loop(now){
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));
@@ -4756,9 +4781,11 @@ function loop(now){
   adaptResolution(now);
   update(dt);
   render();
+  postParentState(false);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+postParentState(true);
 </script>
 </body>
 </html>

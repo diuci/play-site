@@ -20,7 +20,8 @@ export default defineConfig({
         feihua: fileURLToPath(new URL('./feihua/index.html', import.meta.url)),
         chengyu: fileURLToPath(new URL('./chengyu/index.html', import.meta.url)),
         xiehouyu: fileURLToPath(new URL('./xiehouyu/index.html', import.meta.url)),
-        duilian: fileURLToPath(new URL('./duilian/index.html', import.meta.url))
+        duilian: fileURLToPath(new URL('./duilian/index.html', import.meta.url)),
+        chaizi: fileURLToPath(new URL('./chaizi/index.html', import.meta.url))
       }
     }
   }

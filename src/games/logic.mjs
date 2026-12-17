@@ -210,6 +210,41 @@ export function buildDuilianRounds(items, rng = Math.random, count = 8) {
   return rounds
 }
 
+/* ---------------- 拆字 / 合体字 ---------------- */
+export function buildChaiziRound(items, rng = Math.random, used = new Set()) {
+  const pool = items.filter((x) => !used.has(x.id))
+  if (pool.length < 4) return null
+  const item = pick(pool, rng)
+  const answers = new Set([item.answer])
+  const decoys = []
+  for (const o of shuffle(items, rng)) {
+    if (o.id === item.id || answers.has(o.answer)) continue
+    answers.add(o.answer)
+    decoys.push(o)
+    if (decoys.length === 3) break
+  }
+  if (decoys.length < 3) return null
+  const options = shuffle([
+    { text: item.answer, correct: true, type: item.type, note: item.type },
+    ...decoys.map((d) => ({ text: d.answer, correct: false, type: d.type, note: d.type })),
+  ], rng)
+  return { item, options, answer: options.findIndex((o) => o.correct) }
+}
+
+export function buildChaiziRounds(items, rng = Math.random, count = 8) {
+  const used = new Set()
+  const rounds = []
+  let guard = 0
+  while (rounds.length < count && guard < count * 20) {
+    guard++
+    const r = buildChaiziRound(items, rng, used)
+    if (!r) continue
+    used.add(r.item.id)
+    rounds.push(r)
+  }
+  return rounds
+}
+
 export function bestKey(game) { return `diuci-play:${game}:best` }
 export function historyKey(game) { return `diuci-play:${game}:history` }
 

@@ -39,7 +39,8 @@ async function shellCheck(page, width, label, errors) {
 const GAMES = [
   { id: 'chengyu', name: '成语接龙', rounds: 8 },
   { id: 'xiehouyu', name: '歇后语配对', rounds: 8 },
-  { id: 'duilian', name: '对联拼配', rounds: 8 }
+  { id: 'duilian', name: '对联拼配', rounds: 8 },
+  { id: 'chaizi', name: '拆字合体', rounds: 8 }
 ]
 
 try {
@@ -50,9 +51,9 @@ try {
     await page.setViewport({ width, height: 900 })
     await page.goto(base + '/', { waitUntil: 'networkidle0' })
     const home = await page.evaluate(() => ({
-      hubLinks: ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/'].filter(href => document.querySelector(`a[href="${href}"]`))
+      hubLinks: ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/'].filter(href => document.querySelector(`a[href="${href}"]`))
     }))
-    if (home.hubLinks.length !== 5) problems.push(`${width}px 游戏大厅缺少入口：${home.hubLinks.join(',')}`)
+    if (home.hubLinks.length !== 6) problems.push(`${width}px 游戏大厅缺少入口：${home.hubLinks.join(',')}`)
     await shellCheck(page, width, '游戏大厅', errors)
     await page.goto(base + '/lost-moon/', { waitUntil: 'networkidle0' })
     await shellCheck(page, width, '遗失月冕', errors)

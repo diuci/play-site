@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import GameShell from './GameShell.vue'
 
-type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian'
-const ids: GameId[] = ['feihua', 'chengyu', 'xiehouyu', 'duilian']
+type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi'
+const ids: GameId[] = ['feihua', 'chengyu', 'xiehouyu', 'duilian', 'chaizi']
 const attr = document.body.dataset.game as GameId | undefined
 const fromPath = ids.find((id) => location.pathname.startsWith('/' + id + '/'))
 const game: GameId = ids.includes(attr as GameId) ? (attr as GameId) : (fromPath || 'feihua')

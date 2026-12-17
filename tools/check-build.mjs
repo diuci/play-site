@@ -5,10 +5,10 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = path.join(ROOT, 'dist')
 const problems = []
-for (const rel of ['index.html', 'lost-moon/index.html', 'feihua/index.html', 'chengyu/index.html', 'xiehouyu/index.html', 'duilian/index.html', 'CNAME', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'games/lost-moon/game.html', 'games/lost-moon/js/pixel.js', 'games/lost-moon/js/scene.js', 'games/lost-moon/js/oracle-glyphs.js', 'games/lost-moon/audio/title.mp3', 'games/lost-moon/audio/game.mp3', 'games/lost-moon/audio/end.mp3', 'images/lost-moon-cover.png']) {
+for (const rel of ['index.html', 'lost-moon/index.html', 'feihua/index.html', 'chengyu/index.html', 'xiehouyu/index.html', 'duilian/index.html', 'chaizi/index.html', 'CNAME', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'games/lost-moon/game.html', 'games/lost-moon/js/pixel.js', 'games/lost-moon/js/scene.js', 'games/lost-moon/js/oracle-glyphs.js', 'games/lost-moon/audio/title.mp3', 'games/lost-moon/audio/game.mp3', 'games/lost-moon/audio/end.mp3', 'images/lost-moon-cover.png']) {
   if (!fs.existsSync(path.join(DIST, rel))) problems.push('缺少 dist/' + rel)
 }
-for (const rel of ['index.html', 'lost-moon/index.html', 'feihua/index.html', 'chengyu/index.html', 'xiehouyu/index.html', 'duilian/index.html']) {
+for (const rel of ['index.html', 'lost-moon/index.html', 'feihua/index.html', 'chengyu/index.html', 'xiehouyu/index.html', 'duilian/index.html', 'chaizi/index.html']) {
   const html = fs.readFileSync(path.join(DIST, rel), 'utf8')
   const tabs = [...html.matchAll(/class="([^"]*)"/g)].filter(match => match[1].split(/\s+/).includes('dc-tab')).length
   if (tabs !== 5) problems.push(rel + ' 移动底栏不是五格')
@@ -22,4 +22,4 @@ if (fs.existsSync(gameFile)) {
   if (/data:audio\/mpeg;base64,/.test(game)) problems.push('游戏 HTML 包含内嵌音频')
 }
 if (problems.length) throw new Error(problems.join('\n'))
-console.log('[ok] Play 产物体检：七页面（大厅 + 月冕 + 四款文字游戏）、五格外壳、游戏资源与域名文件齐备')
+console.log('[ok] Play 产物体检：八页面（大厅 + 月冕 + 五款文字游戏）、五格外壳、游戏资源与域名文件齐备')

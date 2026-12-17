@@ -6,7 +6,7 @@ import MobileTabBar from '../../vendor/diuci-core/components/MobileTabBar.vue'
 import PlayGame from './PlayGame.vue'
 import FeihuaGame from './FeihuaGame.vue'
 
-type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian'
+type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi'
 const props = defineProps<{ game: GameId }>()
 
 const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: string; rules: string[]; links: { label: string; href: string }[]; tone: string }> = {
@@ -46,6 +46,15 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     links: [{ label: '积累馆 · 对联库', href: 'https://ciju.diuci.com/duilian/' }, { label: '学语文 · 声律启蒙', href: 'https://k12.diuci.com/shenglv/' }, { label: '名句主题', href: 'https://k12.diuci.com/mingju' }],
     tone: 'ink',
   },
+  chaizi: {
+    kicker: '拆字合体 · 字谜四选一',
+    title: '拆字合体',
+    seal: '字',
+    lead: '一条字谜，四个候选字。看拆字、增损与会意，把谜面和谜底对上号。',
+    rules: ['每局 8 题，谜面取自猜字谜真源库；', '四个选项里只有一个正确谜底，答后看谜种与出处；', '答对 +10 分，连击加成；支持每日挑战与练习模式；', '键盘按 1–4 作答，Enter 下一题，Esc / P 暂停。'],
+    links: [{ label: '猜字谜 · 字谜工坊', href: 'https://zimi.diuci.com/' }, { label: '猜字谜 · 字谜清单', href: 'https://zimi.diuci.com/book/list' }, { label: '画甲骨 · 看看字形', href: 'https://jiagu.diuci.com/' }],
+    tone: 'gold',
+  },
 }
 const m = computed(() => meta[props.game])
 </script>
@@ -53,7 +62,7 @@ const m = computed(() => meta[props.game])
 <template>
   <div class="play-shell game-shell" :class="`tone-${m.tone}`">
     <SiteHeader current-site="play" />
-    <main class="dc-page-in game-page">
+    <main class="dc-page-in game-page" id="main-content" tabindex="-1">
       <header class="game-top">
         <div class="dc-container game-top-in">
           <nav class="crumb" aria-label="面包屑"><a href="/">游戏乐园</a><span aria-hidden="true">›</span><span aria-current="page">{{ m.title }}</span></nav>

@@ -7,12 +7,14 @@
     "feihua": 2494,
     "chengyu": 150,
     "xiehouyu": 500,
-    "duilian": 120
+    "duilian": 120,
+    "chaizi": 134
   },
   "sha256": {
     "feihua": "aaf77ca31917364e7e26d739cade73738c62664d2ee29d9fbdcd670d41f2de01",
     "chengyu": "8b44467ff86b5128e47e8cc9246d665ceaff4ec492ca721c57947a2e71c35733",
     "xiehouyu": "5aee3d19c57abfa3c5532d3cf69ec78f00cf0dc2049aa00a082406a773d16460",
-    "duilian": "74c0a29cb306773ec4f534b3757b7db64f7b5bb7f715f1499cd29df683422755"
+    "duilian": "74c0a29cb306773ec4f534b3757b7db64f7b5bb7f715f1499cd29df683422755",
+    "chaizi": "6a63e1480c6486ed5303c12e5b653bb6177d148a66838bc0d3f9366b82159809"
   }
 }

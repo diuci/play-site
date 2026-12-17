@@ -19,6 +19,7 @@ const SOURCES = {
   chengyu: resolve(K12, 'data/chengyu.json'),
   xiehouyu: resolve(K12, 'data/xiehouyu.json'),
   duilian: resolve(K12, 'data/duilian.json'),
+  riddles: resolve(WORKSPACE, 'chinese-character-riddle/data/riddles.json'),
 }
 
 export function buildFeihuaLines() {
@@ -59,18 +60,40 @@ export function buildDuilian() {
   return items.map((x) => ({ id: x.id, upper: x.upper, lower: x.lower, source: x.source || '', category: x.category || '', difficulty: x.difficulty || '', note: x.note || '' }))
 }
 
+export function buildChaizi() {
+  const riddles = rj(SOURCES.riddles).riddles || []
+  const seen = new Set()
+  const out = []
+  for (const x of riddles) {
+    if (!x.answer || Array.from(String(x.answer)).length !== 1) continue
+    if (!['拆字', '增损', '会意', '离合'].includes(x.type)) continue
+    if (x.subtype && !['拆合', '合数', '左右', '上下', '叠字', '增补', '减损', '离合'].some(t => String(x.subtype).includes(t))) continue
+    const key = `${x.title}|${x.answer}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    const route = String(x.path || '').replace(/^riddles\//, '').replace(/\.md$/, '')
+    out.push({
+      id: x.id, riddle: x.title, answer: x.answer, type: x.type, subtype: x.subtype || '',
+      difficulty: x.difficulty || 1, author: x.author || '佚名', era: x.era || '',
+      url: `https://zimi.diuci.com/book/riddles/${route}`,
+    })
+  }
+  return out
+}
+
 export function buildSnapshots() {
   const feihua = buildFeihuaLines()
   const chengyu = buildChengyu()
   const xiehouyu = buildXiehouyu()
   const duilian = buildDuilian()
+  const chaizi = buildChaizi()
   const manifest = {
     version: 1,
     poemsExcluded: [...EXCLUDED],
-    counts: { feihua: feihua.length, chengyu: chengyu.length, xiehouyu: xiehouyu.length, duilian: duilian.length },
-    sha256: Object.fromEntries([['feihua', feihua], ['chengyu', chengyu], ['xiehouyu', xiehouyu], ['duilian', duilian]].map(([k, v]) => [k, createHash('sha256').update(JSON.stringify(v)).digest('hex')])),
+    counts: { feihua: feihua.length, chengyu: chengyu.length, xiehouyu: xiehouyu.length, duilian: duilian.length, chaizi: chaizi.length },
+    sha256: Object.fromEntries([['feihua', feihua], ['chengyu', chengyu], ['xiehouyu', xiehouyu], ['duilian', duilian], ['chaizi', chaizi]].map(([k, v]) => [k, createHash('sha256').update(JSON.stringify(v)).digest('hex')])),
   }
-  return { feihua, chengyu, xiehouyu, duilian, manifest }
+  return { feihua, chengyu, xiehouyu, duilian, chaizi, manifest }
 }
 
 function problemsOf(snap) {
@@ -85,6 +108,8 @@ function problemsOf(snap) {
   if (snap.duilian.length < 120) p.push('对联不足 120 副：' + snap.duilian.length)
   if (new Set(snap.duilian.map((x) => x.id)).size !== snap.duilian.length) p.push('对联 id 重复')
   if (snap.duilian.some((x) => han(x.upper).length < 4 || han(x.lower).length < 4)) p.push('对联上下联过短')
+  if (!Array.isArray(snap.chaizi) || snap.chaizi.length < 80) p.push('拆字题库不足 80 条：' + (snap.chaizi?.length || 0))
+  if (snap.chaizi && new Set(snap.chaizi.map((x) => x.answer)).size < 40) p.push('拆字答案种类过少')
   return p
 }
 
@@ -97,8 +122,9 @@ function write() {
   writeFileSync(resolve(OUT, 'chengyu.json'), JSON.stringify(snap.chengyu) + '\n')
   writeFileSync(resolve(OUT, 'xiehouyu.json'), JSON.stringify(snap.xiehouyu) + '\n')
   writeFileSync(resolve(OUT, 'duilian.json'), JSON.stringify(snap.duilian) + '\n')
+  writeFileSync(resolve(OUT, 'chaizi.json'), JSON.stringify(snap.chaizi) + '\n')
   writeFileSync(resolve(OUT, 'manifest.json'), JSON.stringify(snap.manifest, null, 2) + '\n')
-  console.log(`[ok] 游戏数据快照：飞花令诗句 ${snap.feihua.length} · 成语 ${snap.chengyu.length} · 歇后语 ${snap.xiehouyu.length} · 对联 ${snap.duilian.length}`)
+  console.log(`[ok] 游戏数据快照：飞花令诗句 ${snap.feihua.length} · 成语 ${snap.chengyu.length} · 歇后语 ${snap.xiehouyu.length} · 对联 ${snap.duilian.length} · 拆字 ${snap.chaizi.length}`)
 }
 
 function loadSnap() {
@@ -107,6 +133,7 @@ function loadSnap() {
     chengyu: rj(resolve(OUT, 'chengyu.json')),
     xiehouyu: rj(resolve(OUT, 'xiehouyu.json')),
     duilian: rj(resolve(OUT, 'duilian.json')),
+    chaizi: rj(resolve(OUT, 'chaizi.json')),
     manifest: rj(resolve(OUT, 'manifest.json')),
   }
 }
@@ -117,12 +144,12 @@ function check() {
   const problems = problemsOf(snap)
   if (existsSync(SOURCES.poems) && existsSync(SOURCES.chengyu) && existsSync(SOURCES.xiehouyu) && existsSync(SOURCES.duilian)) {
     const fresh = buildSnapshots()
-    for (const k of ['feihua', 'chengyu', 'xiehouyu', 'duilian']) if (JSON.stringify(fresh[k]) !== JSON.stringify(snap[k])) problems.push(`${k} 快照与内容仓不一致`)
+    for (const k of ['feihua', 'chengyu', 'xiehouyu', 'duilian', 'chaizi']) if (JSON.stringify(fresh[k]) !== JSON.stringify(snap[k])) problems.push(`${k} 快照与内容仓不一致`)
     if (JSON.stringify(fresh.manifest) !== JSON.stringify(snap.manifest)) problems.push('manifest 与内容仓不一致')
   }
   for (const p of problems) console.error('[!!] ' + p)
   if (problems.length) return 1
-  console.log(`[ok] 游戏数据快照自洽：${snap.manifest.counts.feihua} 句诗 · ${snap.manifest.counts.chengyu} 成语 · ${snap.manifest.counts.xiehouyu} 歇后语 · ${snap.manifest.counts.duilian} 副对联`)
+  console.log(`[ok] 游戏数据快照自洽：${snap.manifest.counts.feihua} 句诗 · ${snap.manifest.counts.chengyu} 成语 · ${snap.manifest.counts.xiehouyu} 歇后语 · ${snap.manifest.counts.duilian} 副对联 · ${snap.manifest.counts.chaizi} 拆字`)
   return 0
 }
 
