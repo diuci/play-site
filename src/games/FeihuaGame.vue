@@ -9,6 +9,7 @@ import { setGameRecord, getGameRecord, recordRecent } from '../../vendor/diuci-c
 
 const LIMIT_SECONDS = 60
 const lines = feihuaData as any[]
+const totalLines = lines.length.toLocaleString('en-US')
 const day = ref(dailyKey())
 const char = ref(dailyFeihuaChar(day.value))
 const poolCount = computed(() => feihuaPool(lines, char.value).length)
@@ -154,7 +155,7 @@ function submit() {
     feedback.value = { kind: 'bad', title: '这句已经答过了', sub: `「${r.line.t}」已经记在成绩里，换一句没答过的。` }
     liveText.value = '这句已经答过了，换一句'
   } else {
-    feedback.value = { kind: 'bad', title: '诗库中没有找到这句', sub: `请检查有没有写错字。须是站内 500 篇诗文里的原句，含「${char.value}」字，标点可省略。` }
+    feedback.value = { kind: 'bad', title: '诗库中没有找到这句', sub: `请检查有没有写错字。须是站内诗库里的原句，含「${char.value}」字，标点可省略。` }
     liveText.value = '诗库中没有找到这句，请检查错别字'
   }
   focusInput()
@@ -190,8 +191,8 @@ onUnmounted(stopTimer)
       <div class="start-mark feihua-mark" aria-hidden="true">{{ char }}</div>
       <p class="feihua-day">今日令字 · {{ day }}</p>
       <h2>六十秒，默写含「{{ char }}」的诗句</h2>
-      <p>从站内 2,494 句诗文里默写原句，含令字即可，同一句不能重复。答对 +10 分，连击每级再 +2（最高 +20）。</p>
-      <p class="feihua-pool">今日诗库共 <b>{{ poolCount }}</b> 句可选 · 诗库随 500 篇古诗文同步</p>
+      <p>从站内 {{ totalLines }} 句诗文里默写原句，含令字即可，同一句不能重复。答对 +10 分，连击每级再 +2（最高 +20）。</p>
+      <p class="feihua-pool">今日诗库共 <b>{{ poolCount }}</b> 句可选 · 诗库取自公版古诗文语料</p>
       <button type="button" class="btn-main" data-action="start" @click="start">开始今日飞花令 <span aria-hidden="true">→</span></button>
       <label class="mode-check"><input v-model="practiceMode" type="checkbox"> 练习模式（关闭倒计时）</label>
       <p class="key-tip">输入后按 Enter 提交，手机上用输入法直接打整句；想不起来可点「给个提示」。</p>
@@ -212,7 +213,7 @@ onUnmounted(stopTimer)
         <span class="ling-seal" aria-hidden="true">{{ char }}</span>
         <div>
           <p class="prompt-q">写出一句含「{{ char }}」的诗词</p>
-          <p class="prompt-sub">须出自站内 500 篇古诗文 · 同一句不能重复 · 标点可省略</p>
+          <p class="prompt-sub">须出自站内诗库 · 同一句不能重复 · 标点可省略</p>
         </div>
       </div>
 

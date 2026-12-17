@@ -101,7 +101,7 @@ function problemsOf(snap) {
   if (snap.feihua.length < 300) p.push('飞花令诗句不足 300 句：' + snap.feihua.length)
   if (new Set(snap.feihua.map((x) => han(x.t))).size !== snap.feihua.length) p.push('飞花令诗句有重复')
   if (snap.feihua.some((x) => han(x.t).replace(x.t, '') !== '')) p.push('飞花令诗句含非汉字')
-  if (snap.chengyu.length !== 150) p.push('成语应为 150 条：' + snap.chengyu.length)
+  if (snap.chengyu.length < 500) p.push('成语不足 500 条：' + snap.chengyu.length)
   if (snap.chengyu.some((x) => !/^[\u4e00-\u9fff]{4,8}$/.test(x.word))) p.push('成语条目不是 4–8 字汉字')
   if (snap.xiehouyu.length < 500) p.push('歇后语不足 500 条：' + snap.xiehouyu.length)
   if (new Set(snap.xiehouyu.map((x) => x.full)).size !== snap.xiehouyu.length) p.push('歇后语有重复')

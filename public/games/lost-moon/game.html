@@ -612,9 +612,18 @@ function roundRect(x,y,w,h,r){
 const $=id=>document.getElementById(id);
 
 /* ------------------------------ 音效系统（音效/音乐独立音量 + 分场景 BGM 轮播） ------------------------------ */
-const TITLE_TRACKS=['./audio/title.mp3'];
-const GAME_TRACKS=['./audio/game.mp3'];
-const END_TRACKS=['./audio/end.mp3'];
+/* 全部配乐与音效均由 WebAudio 实时合成，不加载任何外部音频文件 */
+const BGM_PATTERNS={
+  title:{step:0.42,type:'triangle',bassType:'sine',
+    notes:[293.66,440,349.23,440,293.66,523.25,440,349.23],
+    bass:[146.83,0,0,0,146.83,0,0,0]},
+  game:{step:0.16,type:'square',bassType:'triangle',
+    notes:[440,523.25,659.25,523.25,392,523.25,659.25,783.99,440,523.25,587.33,523.25,392,466.16,587.33,466.16],
+    bass:[110,110,164.81,110,98,98,146.83,130.81]},
+  end:{step:0.5,type:'sine',bassType:'sine',
+    notes:[261.63,329.63,392,493.88,523.25,493.88,392,329.63],
+    bass:[130.81,0,0,0,196,0,0,0]}
+};
 let savedSfx=0.7; /* 默认音效音量（比之前更响） */
 try{const v=parseFloat(localStorage.getItem('geometryStormSfxVol'));if(!isNaN(v))savedSfx=clamp(v,0,1);}catch(e){}
 let savedBgm=0.4;
@@ -623,7 +632,7 @@ let savedMuted=false;
 try{savedMuted=localStorage.getItem('geometryStormMuted')==='1';}catch(e){}
 const AudioSys={
   ctx:null,master:null,sfx:null,bgm:null,last:{},
-  bgmIdx:0,bgmOn:false,bgmEl:null,
+  bgmOn:false,bgmMode:null,bgmStep:0,bgmTimer:null,bgmIntensity:0,bgmScale:1,
   init(){
     if(this.ctx)return;
     try{
@@ -647,7 +656,6 @@ const AudioSys={
   },
   setMuted(m){
     if(this.master)this.master.gain.value=m?0:1;
-    if(this.bgmEl)this.bgmEl.volume=m?0:G.bgmVol;
   },
   setSfxVolume(v){
     G.sfxVol=v;
@@ -657,44 +665,48 @@ const AudioSys={
   setBgmVolume(v){
     G.bgmVol=v;
     if(this.bgm)this.bgm.gain.value=v;
-    if(this.bgmEl)this.bgmEl.volume=v;
     try{localStorage.setItem('geometryStormBgmVol',String(v));}catch(e){}
   },
+  bgmNote(freq,dur,type,vol,delay=0){
+    if(!this.ctx||!this.bgm)return;
+    const t=this.ctx.currentTime+delay;
+    const osc=this.ctx.createOscillator(),g=this.ctx.createGain();
+    osc.type=type||'sine';
+    osc.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*this.bgmScale),t+Math.min(0.05,dur*0.25));
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    osc.connect(g);g.connect(this.bgm);
+    osc.start(t);osc.stop(t+dur+0.03);
+  },
   playBgm(mode){
-    const list=mode==='title'?TITLE_TRACKS:(mode==='end'?END_TRACKS:GAME_TRACKS);
-    if(this.bgmOn&&this.tracks===list&&this.bgmEl)return;
+    const pat=BGM_PATTERNS[mode]||BGM_PATTERNS.game;
+    if(this.bgmOn&&this.bgmMode===mode)return;
     this.stopBgm();
-    this.tracks=list;
-    this.bgmIdx=0;
+    if(!this.ctx)return;
+    this.bgmMode=mode;
     this.bgmOn=true;
+    this.bgmStep=0;
     const self=this;
-    const play=()=>{
-      if(G.muted||!self.bgmOn)return;
-      const a=new Audio(self.tracks[self.bgmIdx]);
-      self.bgmEl=a;
-      a.volume=G.bgmVol;
-      a.addEventListener('ended',()=>{
-        self.bgmIdx=(self.bgmIdx+1)%self.tracks.length;
-        play();
-      });
-      /* 文件缺失/播放失败：0.8s 后自动切下一首 */
-      const skip=()=>{
-        setTimeout(()=>{
-          self.bgmIdx=(self.bgmIdx+1)%self.tracks.length;
-          play();
-        },800);
-      };
-      a.addEventListener('error',skip);
-      a.play().catch(skip);
+    const tick=()=>{
+      if(!self.bgmOn||!self.ctx)return;
+      if(!G.muted){
+        const i=self.bgmStep%pat.notes.length;
+        const f=pat.notes[i];
+        if(f)self.bgmNote(f,pat.step*0.9,pat.type,0.12);
+        const b=pat.bass&&pat.bass[i%pat.bass.length];
+        if(b)self.bgmNote(b,pat.step*1.8,pat.bassType,0.1);
+      }
+      self.bgmStep++;
+      const speed=self.bgmIntensity>=2?0.94:1;
+      self.bgmTimer=setTimeout(tick,pat.step*1000*speed);
     };
-    play();
+    tick();
   },
   stopBgm(){
     this.bgmOn=false;
-    if(this.bgmEl){
-      this.bgmEl.pause();
-      this.bgmEl=null;
-    }
+    this.bgmMode=null;
+    if(this.bgmTimer){clearTimeout(this.bgmTimer);this.bgmTimer=null;}
   },
   play(name,arg){
     if(!this.ctx||G.muted)return;
@@ -808,16 +820,10 @@ const AudioSys={
     try{this.ambientNodes.src.stop();this.ambientNodes.o1.stop();this.ambientNodes.o2.stop();}catch(e){}
     this.ambientNodes=null;
   },
-  /* BGM 强度分层：按战况调节音乐音量（平静/战斗/Boss），不新增素材 */
-  bgmIntensity:0,
+  /* BGM 强度分层：按战况调节合成音乐音量与节奏（平静/战斗/Boss） */
   setBgmIntensity(level){
     this.bgmIntensity=level;
-    if(this.bgmEl){
-      /* Boss/狂潮 1.0 倍速+满音量；平静 0.85 倍音量 */
-      const target=G.muted?0:G.bgmVol*(level>=2?1:level>=1?0.92:0.85);
-      this.bgmEl.volume=target;
-      this.bgmEl.playbackRate=level>=2?1.04:1;
-    }
+    this.bgmScale=level>=2?1:level>=1?0.92:0.85;
   },
 };
 

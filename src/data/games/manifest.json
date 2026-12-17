@@ -4,17 +4,17 @@
     "manjianghong-xiaozhujinghua"
   ],
   "counts": {
-    "feihua": 2494,
-    "chengyu": 150,
-    "xiehouyu": 500,
-    "duilian": 120,
-    "chaizi": 134
+    "feihua": 5196,
+    "chengyu": 500,
+    "xiehouyu": 1000,
+    "duilian": 200,
+    "chaizi": 324
   },
   "sha256": {
-    "feihua": "aaf77ca31917364e7e26d739cade73738c62664d2ee29d9fbdcd670d41f2de01",
-    "chengyu": "8b44467ff86b5128e47e8cc9246d665ceaff4ec492ca721c57947a2e71c35733",
-    "xiehouyu": "5aee3d19c57abfa3c5532d3cf69ec78f00cf0dc2049aa00a082406a773d16460",
-    "duilian": "74c0a29cb306773ec4f534b3757b7db64f7b5bb7f715f1499cd29df683422755",
-    "chaizi": "6a63e1480c6486ed5303c12e5b653bb6177d148a66838bc0d3f9366b82159809"
+    "feihua": "17ce030d0e9004a54b825a827a04758c02a5f9984b75eaac6766ef5011e536b7",
+    "chengyu": "193d2e5c3a24eedfcad0493c8f8c06c06928792f523528db55d34c98a2a32657",
+    "xiehouyu": "8d88cb4dbcdf39bf1b0d973ce4bf1644aaf18a42c5d9d4bc5a3fedd734635a21",
+    "duilian": "96a7e5c5bd42fc5c38ce957940419c6eaf65e2d04993307730a0a5ef303498a8",
+    "chaizi": "3c9867e607b78fad8e7479e0440301e220ef48fc092419b5654e84979f36b5f2"
   }
 }

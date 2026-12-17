@@ -3,6 +3,10 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 import SiteHeader from '../vendor/diuci-core/components/SiteHeader.vue'
 import SiteFooter from '../vendor/diuci-core/components/SiteFooter.vue'
 import MobileTabBar from '../vendor/diuci-core/components/MobileTabBar.vue'
+import manifest from './data/games/manifest.json'
+
+const counts = manifest.counts
+const fmt = (n: number) => n.toLocaleString('en-US')
 
 const isGame = location.pathname.includes('/lost-moon/')
 const frame = ref<HTMLIFrameElement | null>(null)
@@ -60,10 +64,10 @@ const facts = [
   { value: '12', label: '种字源强化' }
 ]
 const miniGames = [
-  { href: '/feihua/', seal: '令', label: '每日一令 · 限时 60 秒', title: '飞花令', desc: '今日令字一出，满座寻诗。六十秒内默写含令字的诗句，须出自站内 500 篇诗文，同一句不能重复。', tags: ['每日令字', '默写挑战', '60 秒一局'], tone: 'peach' },
-  { href: '/chengyu/', seal: '龙', label: '首尾相衔 · 150 成语', title: '成语接龙', desc: '尾字接首字，同字优先、同音也算。八步连成一条龙，每一步都有出处与用法。', tags: ['同字 / 同音', '成语典故', '8 步一局'], tone: 'celadon' },
-  { href: '/xiehouyu/', seal: '歇', label: '前句配后句 · 500 组', title: '歇后语配对', desc: '前半句是引子，后半句才是真意。四选一，把「泰山顶上散步」配上「没奔头」。', tags: ['四选一', '俗语积累', '8 题一局'], tone: 'gold' },
-  { href: '/duilian/', seal: '联', label: '上联配下联 · 120 副', title: '对联拼配', desc: '看字数、看对仗、看意境，从四副字数相近的下联里挑出原配，附出处与对仗提示。', tags: ['对仗语感', '名联典故', '8 题一局'], tone: 'ink' },
+  { href: '/feihua/', seal: '令', label: '每日一令 · 限时 60 秒', title: '飞花令', desc: '今日令字一出，满座寻诗。六十秒内默写含令字的诗句，须出自站内诗库，同一句不能重复。', tags: ['每日令字', '默写挑战', '60 秒一局'], tone: 'peach' },
+  { href: '/chengyu/', seal: '龙', label: `首尾相衔 · ${fmt(counts.chengyu)} 成语`, title: '成语接龙', desc: '尾字接首字，同字优先、同音也算。八步连成一条龙，每一步都有出处与用法。', tags: ['同字 / 同音', '成语典故', '8 步一局'], tone: 'celadon' },
+  { href: '/xiehouyu/', seal: '歇', label: `前句配后句 · ${fmt(counts.xiehouyu)} 组`, title: '歇后语配对', desc: '前半句是引子，后半句才是真意。四选一，把「泰山顶上散步」配上「没奔头」。', tags: ['四选一', '俗语积累', '8 题一局'], tone: 'gold' },
+  { href: '/duilian/', seal: '联', label: `上联配下联 · ${fmt(counts.duilian)} 副`, title: '对联拼配', desc: '看字数、看对仗、看意境，从四副字数相近的下联里挑出原配，附出处与对仗提示。', tags: ['对仗语感', '名联典故', '8 题一局'], tone: 'ink' },
   { href: '/chaizi/', seal: '字', label: '拆字合体 · 字谜四选一', title: '拆字合体', desc: '一条字谜，四个候选字。看拆字、增损与会意，把谜面和谜底对上号，支持每日挑战与练习模式。', tags: ['拆字增损', '字谜真源', '8 题一局'], tone: 'celadon' }
 ]
 
@@ -85,8 +89,8 @@ const miniGames = [
           </div>
           <div class="hero-stats" aria-label="游戏乐园概览">
             <div><b>6</b><span>款游戏</span></div>
-            <div><b>2,494</b><span>句诗文</span></div>
-            <div><b>770</b><span>条成语俗语</span></div>
+            <div><b>{{ fmt(counts.feihua) }}</b><span>句诗文</span></div>
+            <div><b>{{ fmt(counts.chengyu + counts.xiehouyu + counts.duilian) }}</b><span>条成语俗语</span></div>
             <div><b>0</b><span>注册 / 下载</span></div>
           </div>
         </div>
@@ -136,10 +140,10 @@ const miniGames = [
           <h2>玩之前，先读一点</h2>
           <p>游戏里的每一句诗、每一个成语、每一副对联，都能回到内容页看原文、出处和讲解。</p>
           <div class="more-links">
-            <a href="https://k12.diuci.com/">学语文 · 500 篇古诗文</a>
+            <a href="https://k12.diuci.com/">学语文 · 800 篇古诗文</a>
             <a href="https://ciju.diuci.com/">积累馆 · 词句成语歇后语</a>
-            <a href="https://ciju.diuci.com/duilian/">对联库 · 120 副</a>
-            <a href="https://ciju.diuci.com/chengyu/">成语典故 · 150 个</a>
+            <a href="https://ciju.diuci.com/duilian/">对联库 · {{ counts.duilian }} 副</a>
+            <a href="https://ciju.diuci.com/chengyu/">成语典故 · {{ counts.chengyu }} 个</a>
           </div>
         </div>
       </section>

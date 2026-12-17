@@ -6,6 +6,8 @@ import { renderFooter, renderHeader, renderTabBar } from '../vendor/diuci-core/r
 import { THEME_BOOTSTRAP } from '../vendor/diuci-core/runtime/theme.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const counts = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/games/manifest.json'), 'utf8')).counts
+const fmt = n => Number(n).toLocaleString('en-US')
 const pages = [
   {
     rel: 'index.html', title: '游戏乐园 · 玩中文，也玩得认真 | 丢词夺理',
@@ -21,27 +23,27 @@ const pages = [
   },
   {
     rel: 'feihua/index.html', title: '飞花令 · 限时寻诗 | 丢词夺理游戏乐园',
-    description: '飞花令：每日令字轮换，60 秒内默写含令字的诗句，须出自 500 篇古诗文，同一句不能重复，答对连击加分并显示出处。',
+    description: '飞花令：每日令字轮换，60 秒内默写含令字的诗句，须出自站内诗库，同一句不能重复，答对连击加分并显示出处。',
     canonical: 'https://play.diuci.com/feihua/', schemaType: 'Game',
-    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>飞花令</h1><p>令字一出，满座寻诗。每日令字轮换，六十秒内默写含令字的诗句，须出自站内 500 篇诗文，同一句不能重复。</p><section><h2>玩法</h2><p>每日令字按日期轮换；60 秒内输入含令字的诗句，按 Enter 提交，标点可省略；同一句不能重复。答对得 10 分，连击每级再 +2，最高 +20；写错不扣分，可点「给个提示」看题头与出处。</p></section><section><h2>诗从哪里来</h2><p>2,494 句诗文取自学语文 500 篇古诗文（已剔除指南声明不收录的篇目），答题后显示作者与篇名。</p><a href="https://k12.diuci.com/">去学语文读原篇</a></section></section></main>'
+    body: `<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>飞花令</h1><p>令字一出，满座寻诗。每日令字轮换，六十秒内默写含令字的诗句，须出自站内诗库，同一句不能重复。</p><section><h2>玩法</h2><p>每日令字按日期轮换；60 秒内输入含令字的诗句，按 Enter 提交，标点可省略；同一句不能重复。答对得 10 分，连击每级再 +2，最高 +20；写错不扣分，可点「给个提示」看题头与出处。</p></section><section><h2>诗从哪里来</h2><p>${fmt(counts.feihua)} 句诗文取自学语文公版古诗文语料（已剔除声明不收录的篇目），答题后显示作者与篇名。</p><a href="https://k12.diuci.com/">去学语文读原篇</a></section></section></main>`
   },
   {
     rel: 'chengyu/index.html', title: '成语接龙 · 首尾相衔 | 丢词夺理游戏乐园',
     description: '成语接龙：尾字接首字，同字优先、同音（不计声调）也算，八步连成一条龙，每题附出处与用法。',
     canonical: 'https://play.diuci.com/chengyu/', schemaType: 'Game',
-    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>成语接龙</h1><p>上一成语的尾字，接下一成语的首字；同字优先，同音（不计声调）也算接上。八步连成一条龙。</p><section><h2>玩法</h2><p>每局 8 步，四个选项里只有一个能接上；接法分「同字」与「同音」，每题都附出处与用法。</p></section><section><h2>成语从哪里来</h2><p>150 个成语取自积累馆成语典故库，可回原页看典故故事与例句。</p><a href="https://ciju.diuci.com/chengyu/">去积累馆看典故</a></section></section></main>'
+    body: `<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>成语接龙</h1><p>上一成语的尾字，接下一成语的首字；同字优先，同音（不计声调）也算接上。八步连成一条龙。</p><section><h2>玩法</h2><p>每局 8 步，四个选项里只有一个能接上；接法分「同字」与「同音」，每题都附出处与用法。</p></section><section><h2>成语从哪里来</h2><p>${fmt(counts.chengyu)} 个成语取自积累馆成语典故库，可回原页看典故故事与例句。</p><a href="https://ciju.diuci.com/chengyu/">去积累馆看典故</a></section></section></main>`
   },
   {
     rel: 'xiehouyu/index.html', title: '歇后语配对 · 前句配后句 | 丢词夺理游戏乐园',
     description: '歇后语配对：给出前半句与四个后半句，选出正确搭配，附整句与用法提示，8 题一局。',
     canonical: 'https://play.diuci.com/xiehouyu/', schemaType: 'Game',
-    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>歇后语配对</h1><p>前半句是引子，后半句才是真意。四选一，把「泰山顶上散步」配上「没奔头」。</p><section><h2>玩法</h2><p>每局 8 题，每题给出前半句与四个后半句；选出正确搭配，立刻看整句与用法提示。</p></section><section><h2>歇后语从哪里来</h2><p>500 组歇后语取自积累馆歇后语大全，可回原页按类别查看。</p><a href="https://ciju.diuci.com/xiehouyu/">去积累馆看歇后语</a></section></section></main>'
+    body: `<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>歇后语配对</h1><p>前半句是引子，后半句才是真意。四选一，把「泰山顶上散步」配上「没奔头」。</p><section><h2>玩法</h2><p>每局 8 题，每题给出前半句与四个后半句；选出正确搭配，立刻看整句与用法提示。</p></section><section><h2>歇后语从哪里来</h2><p>${fmt(counts.xiehouyu)} 组歇后语取自积累馆歇后语大全，可回原页按类别查看。</p><a href="https://ciju.diuci.com/xiehouyu/">去积累馆看歇后语</a></section></section></main>`
   },
   {
     rel: 'duilian/index.html', title: '对联拼配 · 上联配下联 | 丢词夺理游戏乐园',
     description: '对联拼配：看字数、看对仗、看意境，从四副下联里挑出上联的原配，附出处与对仗提示。',
     canonical: 'https://play.diuci.com/duilian/', schemaType: 'Game',
-    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>对联拼配</h1><p>上联已挂，下联待配。看字数、看对仗、看意境，从四副下联里挑出原配。</p><section><h2>玩法</h2><p>每局 8 题，四个干扰项尽量与正确下联字数相近；选出后展示出处与对仗提示。</p></section><section><h2>对联从哪里来</h2><p>120 副对联取自积累馆对联库（40 副名联 + 80 副练习联）。</p><a href="https://ciju.diuci.com/duilian/">去积累馆看对联</a></section></section></main>'
+    body: `<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>对联拼配</h1><p>上联已挂，下联待配。看字数、看对仗、看意境，从四副下联里挑出原配。</p><section><h2>玩法</h2><p>每局 8 题，四个干扰项尽量与正确下联字数相近；选出后展示出处与对仗提示。</p></section><section><h2>对联从哪里来</h2><p>${fmt(counts.duilian)} 副对联取自积累馆对联库，可回原页看上下联与出处。</p><a href="https://ciju.diuci.com/duilian/">去积累馆看对联</a></section></section></main>`
   },
   {
     rel: 'chaizi/index.html', title: '拆字合体 · 字谜四选一 | 丢词夺理游戏乐园',

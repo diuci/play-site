@@ -5,6 +5,7 @@ import SiteFooter from '../../vendor/diuci-core/components/SiteFooter.vue'
 import MobileTabBar from '../../vendor/diuci-core/components/MobileTabBar.vue'
 import PlayGame from './PlayGame.vue'
 import FeihuaGame from './FeihuaGame.vue'
+import manifest from '../data/games/manifest.json'
 
 type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi'
 const props = defineProps<{ game: GameId }>()
@@ -14,9 +15,9 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     kicker: '飞花令 · 诗词接令',
     title: '飞花令',
     seal: '令',
-    lead: '今日令字一出，满座寻诗。六十秒内默写含令字的诗句，须出自站内 500 篇诗文，同一句不能重复。',
+    lead: '今日令字一出，满座寻诗。六十秒内默写含令字的诗句，须出自站内诗库，同一句不能重复。',
     rules: ['每日令字按日期轮换，同一天全站相同；', '60 秒内输入含令字的诗句，按 Enter 提交，标点可省略；', '答对 +10 分，连击每级再 +2（最高 +20），写错不扣分；', '可点「给个提示」看题头与出处；成绩只存在本机浏览器。'],
-    links: [{ label: '学语文 · 500 篇古诗文', href: 'https://k12.diuci.com/' }, { label: '名句主题', href: 'https://k12.diuci.com/mingju' }, { label: '修辞卡片', href: 'https://k12.diuci.com/rhetoric/' }],
+    links: [{ label: '学语文 · 800 篇古诗文', href: 'https://k12.diuci.com/' }, { label: '名句主题', href: 'https://k12.diuci.com/mingju' }, { label: '修辞卡片', href: 'https://k12.diuci.com/rhetoric/' }],
     tone: 'peach',
   },
   chengyu: {
@@ -25,7 +26,7 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     seal: '龙',
     lead: '上一成语的尾字，接下一成语的首字；同字优先，同音（不计声调）也算接上。八步连成一条龙。',
     rules: ['每局 8 步，从一条有后续的成语出发；', '四个选项里只有一个能接上，接法分「同字」与「同音」；', '每题都附出处与用法，错了也能顺手记一个成语；', '键盘按 1–4 作答，Enter 下一题。'],
-    links: [{ label: '积累馆 · 成语典故 150', href: 'https://ciju.diuci.com/chengyu/' }, { label: '学语文 · 字词辨析', href: 'https://k12.diuci.com/zibian/' }, { label: '名言警句', href: 'https://ciju.diuci.com/mingyan/' }],
+    links: [{ label: `积累馆 · 成语典故 ${manifest.counts.chengyu}`, href: 'https://ciju.diuci.com/chengyu/' }, { label: '学语文 · 字词辨析', href: 'https://k12.diuci.com/zibian/' }, { label: '名言警句', href: 'https://ciju.diuci.com/mingyan/' }],
     tone: 'celadon',
   },
   xiehouyu: {
