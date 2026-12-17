@@ -922,19 +922,23 @@ function recordDaily(score){
   if(!m.dailyBest[t]||score>m.dailyBest[t]){m.dailyBest[t]=score;persistMeta();return true;}
   return false;
 }
-/* 章节：按累计总局数推进，每 3 局进一章，章节影响初始主题与提示 */
+/* 章节：按累计总局数推进，每 3 局进一章，共十二章，章节影响初始主题与提示 */
 const CHAPTERS=[
   {name:'启章 · 月晕初升', theme:0, tip:'字弹从少笔画字开始，先熟悉走位与射击'},
   {name:'二章 · 龟甲裂纹', theme:1, tip:'敌人开始变强，活用闪现躲避包围'},
   {name:'三章 · 青铜低语', theme:2, tip:'集齐偏旁部件可触发合体字爆发'},
   {name:'四章 · 甲骨风暴', theme:3, tip:'狂潮来袭时，万字风暴是翻盘关键'},
   {name:'五章 · 月冕残光', theme:4, tip:'Boss 多阶段，留意字形崩解的规律'},
-  {name:'终章 · 古篆归一', theme:5, tip:'所有字义共鸣，向最高分发起冲击'}
+  {name:'六章 · 古篆归一', theme:5, tip:'所有字义共鸣，向最高分发起冲击'},
+  {name:'七章 · 竹简重光', theme:0, tip:'以简驭繁，优先点掉会分裂的偏旁'},
+  {name:'八章 · 金文回响', theme:1, tip:'铭文加身时别恋战，绕圈清兵更稳'},
+  {name:'九章 · 隶变风云', theme:2, tip:'笔画由曲转直，横向走位躲开合体弹'},
+  {name:'十章 · 楷法初成', theme:3, tip:'字形方正，借掩体卡住来袭的直线'},
+  {name:'十一章 · 星图问字', theme:4, tip:'高阶 Boss 会换招，留好闪现等蓄力'},
+  {name:'终章 · 万象归文', theme:5, tip:'十二章齐鸣，带好铭刻字向万字进发'}
 ];
-function currentChapter(){
-  const m=loadMeta();
-  return CHAPTERS[Math.min(CHAPTERS.length-1,Math.floor(m.totalRuns/3))];
-}
+function chapterIndex(){return Math.min(CHAPTERS.length-1,Math.floor(loadMeta().totalRuns/3));}
+function currentChapter(){return CHAPTERS[chapterIndex()];}
 
 /* ------------------------------ 画布与全局状态 ------------------------------ */
 const canvas=$('game');
@@ -4378,13 +4382,13 @@ function renderMenuMeta(){
   const insc=getInscribed();
   const daily=m.dailyBest[todayStr()]||0;
   let html='';
-  html+='<div class="mm-row"><span class="mm-label">章节</span>'+ch.name+' · '+ch.tip+'</div>';
+  html+='<div class="mm-row"><span class="mm-label">章节</span>'+(chapterIndex()+1)+'/'+CHAPTERS.length+' · '+ch.name+' · '+ch.tip+'</div>';
   html+='<div class="mm-row"><span class="mm-label">成就</span>'+achCount+'/'+ACHIEVEMENTS.length+(insc?' · 铭刻字「'+insc.char+'」':'')+'</div>';
   html+='<div class="mm-row"><span class="mm-label">今日</span>挑战最佳 '+(daily||'—')+' 分</div>';
   box.innerHTML=html;
   /* 屏幕阅读器播报 */
   const live=$('a11y-live');
-  if(live)live.textContent='当前章节 '+ch.name+'，成就 '+achCount+'/'+ACHIEVEMENTS.length+(insc?'，已铭刻字 '+insc.char:'')+'，今日挑战最佳 '+(daily||0)+' 分';
+  if(live)live.textContent='当前第 '+(chapterIndex()+1)+' 章，共 '+CHAPTERS.length+' 章：'+ch.name+'，成就 '+achCount+'/'+ACHIEVEMENTS.length+(insc?'，已铭刻字 '+insc.char:'')+'，今日挑战最佳 '+(daily||0)+' 分';
 }
 function renderScoreTable(list,hlEntry){
   const tb=$('score-table');
