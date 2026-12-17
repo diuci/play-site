@@ -22,9 +22,9 @@ test('快照数量与 manifest 一致', () => {
   assert.equal(xiehouyu.length, manifest.counts.xiehouyu)
   assert.equal(duilian.length, manifest.counts.duilian)
   assert.ok(feihua.length >= 1500)
-  assert.equal(chengyu.length, 500)
-  assert.equal(xiehouyu.length, 1000)
-  assert.equal(duilian.length, 200)
+  assert.ok(chengyu.length >= 1000)
+  assert.ok(xiehouyu.length >= 1500)
+  assert.ok(duilian.length >= 500)
   assert.ok(feihua.every((x) => x.t && x.title && x.author))
 })
 
