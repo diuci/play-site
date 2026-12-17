@@ -7,7 +7,7 @@ import PlayGame from './PlayGame.vue'
 import FeihuaGame from './FeihuaGame.vue'
 import manifest from '../data/games/manifest.json'
 
-type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi' | 'jieju' | 'cuozi'
+type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi' | 'jieju' | 'cuozi' | 'pianpang'
 const props = defineProps<{ game: GameId }>()
 
 const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: string; rules: string[]; links: { label: string; href: string }[]; tone: string }> = {
@@ -73,6 +73,15 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     rules: ['每局 8 题，从学语文 20 条易错字表里出题；', '每题四个成语，三个错字选项分别来自其他易错成语；', '选出正确写法后，显示易错字口诀与出处；', '答对 +10 分，连击加成；键盘按 1–4 作答，Enter 下一题。'],
     links: [{ label: '学语文 · 字词辨析', href: 'https://k12.diuci.com/zibian/' }, { label: '积累馆 · 成语典故', href: 'https://ciju.diuci.com/chengyu/' }, { label: '汉兜 · 形近字卡', href: 'https://handle.diuci.com/cards/' }],
     tone: 'gold',
+  },
+  pianpang: {
+    kicker: '偏旁拼字 · 部件合体',
+    title: '偏旁拼字',
+    seal: '拼',
+    lead: '看清部件，再合整字。日与月相合是「明」，木与木并立是「林」，从四个候选字里挑出拼对的那个。',
+    rules: ['每局 8 题，题面给出两个或三个常用部件；', '四个候选字里只有一个正好由这些部件组成；', '选出后显示整字结构、部件写法与一句记忆提示；', '答对 +10 分，连击加成；键盘按 1–4 作答，Enter 下一题。'],
+    links: [{ label: '猜字谜 · 字谜工坊', href: 'https://zimi.diuci.com/' }, { label: '画甲骨 · 看看字形', href: 'https://jiagu.diuci.com/' }, { label: '学语文 · 字词辨析', href: 'https://k12.diuci.com/zibian/' }],
+    tone: 'celadon',
   },
 }
 const m = computed(() => meta[props.game])

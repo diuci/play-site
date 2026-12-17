@@ -132,6 +132,64 @@ export function buildCuozi() {
   return out
 }
 
+/** 偏旁拼字：站内自产常用字部件表，看部件猜整字。 */
+const PIANPANG_SOURCE = [
+  ['日月', '明', '左右', '日月相合，光亮照人'], ['女子', '好', '左右', '女子相伴，美好和善'],
+  ['木木', '林', '左右', '两木并立，成片树木'], ['木木木', '森', '品字', '三木相聚，树木繁密'],
+  ['亻木', '休', '左右', '人倚树木，停下歇息'], ['小大', '尖', '上下', '上小下大，末端锐利'],
+  ['小土', '尘', '上下', '细小的土，化作微尘'], ['田力', '男', '上下', '田里出力的人'],
+  ['鱼羊', '鲜', '左右', '鱼羊同烹，味道鲜美'], ['禾火', '秋', '左右', '禾谷成熟，收获之季'],
+  ['氵工', '江', '左右', '江河之水，奔流不息'], ['氵可', '河', '左右', '水流成河，可舟可渔'],
+  ['氵每', '海', '左右', '百川汇聚，大水为海'], ['氵羊', '洋', '左右', '水势广大，辽阔汪洋'],
+  ['讠果', '课', '左右', '用言语讲授，课堂学习'], ['讠吾', '语', '左右', '开口言说，即为言语'],
+  ['讠寺', '诗', '左右', '用言语吟咏成篇'], ['讠卖', '读', '左右', '诵念书文，体味其义'],
+  ['木交', '校', '左右', '林木围合，书声琅琅'], ['木寸', '村', '左右', '林木之间聚落成村'],
+  ['木兆', '桃', '左右', '桃树开花结果'], ['木子', '李', '上下', '李子树上结李'],
+  ['木口', '杏', '上下', '杏树枝头挂果'], ['火火', '炎', '上下', '两火相叠，热气腾腾'],
+  ['口口口', '品', '品字', '三口相聚，品评滋味'], ['人人人', '众', '品字', '三人成群，众人一心'],
+  ['又又', '双', '左右', '两手成对，一双一对'], ['月月', '朋', '左右', '两月并立，朋友相伴'],
+  ['火土', '灶', '左右', '垒土生火，做饭灶台'], ['火丁', '灯', '左右', '一点灯火，照亮夜室'],
+  ['日青', '晴', '左右', '日出云散，天朗气清'], ['氵青', '清', '左右', '水清见底，澄澈明亮'],
+  ['讠青', '请', '左右', '以言相邀，敬请光临'], ['忄青', '情', '左右', '心中所感，喜怒哀乐'],
+  ['目青', '睛', '左右', '双眼之珠，目睛明亮'], ['女马', '妈', '左右', '母亲之称，亲切呼妈'],
+  ['女未', '妹', '左右', '同辈年幼女子'], ['女且', '姐', '左右', '同辈年长女子'],
+  ['女少', '妙', '左右', '少女灵巧，美妙动人'], ['女生', '姓', '左右', '女子所生，标其族姓'],
+  ['禾口', '和', '左右', '庄稼入口，衣食和顺'], ['禾中', '种', '左右', '把禾苗播入土中'],
+  ['艹田', '苗', '上下', '田中初生草木'], ['艹化', '花', '上下', '草木变化，开出花朵'],
+  ['艹早', '草', '上下', '春早萌发，遍地青草'], ['宀女', '安', '上下', '屋中有女，安定安宁'],
+  ['宀子', '字', '上下', '屋檐下有子，本指生育'], ['宀玉', '宝', '上下', '屋藏美玉，视之为宝'],
+  ['囗玉', '国', '全包围', '方框围玉，立国守土'], ['囗元', '园', '全包围', '围墙之内，种花种菜'],
+  ['门日', '间', '半包围', '门缝透日，见其间隙'], ['门口', '问', '半包围', '登门开口，询问求教'],
+  ['门人', '闪', '半包围', '人从门过，一闪而过'], ['门耳', '闻', '半包围', '门内听见，耳闻其事'],
+  ['田心', '思', '上下', '心在田上，思索谋虑'], ['亡心', '忘', '上下', '心有所亡，遗忘不记'],
+  ['忄亡', '忙', '左右', '心中慌张，事务繁忙'], ['忄白', '怕', '左右', '心里发白，恐惧害怕'],
+  ['扌白', '拍', '左右', '用手击打，拍手称快'], ['扌丁', '打', '左右', '手持器物，敲打动作'],
+  ['扌立', '拉', '左右', '手扶使近，牵拉同行'], ['扌包', '抱', '左右', '用手环绕，拥抱入怀'],
+  ['氵包', '泡', '左右', '水中气泡，浮在水面'], ['火包', '炮', '左右', '火药起火，声响如炮'],
+  ['饣包', '饱', '左右', '吃饱饭食，腹中充实'], ['钅同', '铜', '左右', '金属铜矿，色泽赤黄'],
+  ['钅失', '铁', '左右', '金属铁器，坚硬沉重'], ['钅中', '钟', '左右', '金属铸钟，敲之声远'],
+  ['钅十', '针', '左右', '细长金属，尖端可缝'], ['钅丁', '钉', '左右', '金属小钉，入木固定'],
+  ['雨田', '雷', '上下', '云中雷电，声震田野'], ['雨相', '霜', '上下', '近地水汽，遇冷成霜'],
+  ['雨务', '雾', '上下', '水汽弥漫，视物朦胧'], ['山石', '岩', '上下', '山间巨石，岩壁陡峭'],
+  ['日十', '早', '上下', '日出于上，天时尚早'], ['日寸', '时', '左右', '日光推移，时光流转'],
+  ['土也', '地', '左右', '承载万物，大地厚德'], ['氵也', '池', '左右', '蓄水成池，清澈见底'],
+  ['亻也', '他', '左右', '称说旁侧之人'], ['女也', '她', '左右', '称说旁侧女子'],
+  ['亻门', '们', '左右', '人称复数，加们成群'], ['亻尔', '你', '左右', '面对面称说对方'],
+  ['亻立', '位', '左右', '人站立之处，即其位置'], ['亻主', '住', '左右', '人止于屋，居住停留'],
+  ['亻本', '体', '左右', '人身以本为要，身体发肤'], ['亻半', '伴', '左右', '人分一半，结伴同行'],
+  ['亻火', '伙', '左右', '人聚生火，伙伴成群'],
+]
+export function buildPianpang() {
+  return PIANPANG_SOURCE.map(([parts, answer, kind, hint], i) => ({
+    id: `pp-${String(i + 1).padStart(2, '0')}`,
+    parts: Array.from(parts),
+    answer,
+    kind,
+    hint,
+    license: 'self-authored',
+  }))
+}
+
 export function buildSnapshots() {
   const feihua = buildFeihuaLines()
   const chengyu = buildChengyu()
@@ -140,13 +198,14 @@ export function buildSnapshots() {
   const chaizi = buildChaizi()
   const jieju = buildJieju()
   const cuozi = buildCuozi()
+  const pianpang = buildPianpang()
   const manifest = {
     version: 2,
     poemsExcluded: [...EXCLUDED],
-    counts: { feihua: feihua.length, chengyu: chengyu.length, xiehouyu: xiehouyu.length, duilian: duilian.length, chaizi: chaizi.length, jieju: jieju.length, cuozi: cuozi.length },
-    sha256: Object.fromEntries([['feihua', feihua], ['chengyu', chengyu], ['xiehouyu', xiehouyu], ['duilian', duilian], ['chaizi', chaizi], ['jieju', jieju], ['cuozi', cuozi]].map(([k, v]) => [k, createHash('sha256').update(JSON.stringify(v)).digest('hex')])),
+    counts: { feihua: feihua.length, chengyu: chengyu.length, xiehouyu: xiehouyu.length, duilian: duilian.length, chaizi: chaizi.length, jieju: jieju.length, cuozi: cuozi.length, pianpang: pianpang.length },
+    sha256: Object.fromEntries([['feihua', feihua], ['chengyu', chengyu], ['xiehouyu', xiehouyu], ['duilian', duilian], ['chaizi', chaizi], ['jieju', jieju], ['cuozi', cuozi], ['pianpang', pianpang]].map(([k, v]) => [k, createHash('sha256').update(JSON.stringify(v)).digest('hex')])),
   }
-  return { feihua, chengyu, xiehouyu, duilian, chaizi, jieju, cuozi, manifest }
+  return { feihua, chengyu, xiehouyu, duilian, chaizi, jieju, cuozi, pianpang, manifest }
 }
 
 function problemsOf(snap) {
@@ -167,6 +226,8 @@ function problemsOf(snap) {
   if (snap.jieju && new Set(snap.jieju.map((x) => x.upper + x.lower)).size !== snap.jieju.length) p.push('诗词接句有重复')
   if (!Array.isArray(snap.cuozi) || snap.cuozi.length < 20) p.push('成语找错字不足 20 条：' + (snap.cuozi?.length || 0))
   if (snap.cuozi && snap.cuozi.some((x) => x.word === x.wrong || !/^[\u4e00-\u9fff]{4}$/.test(x.word) || !/^[\u4e00-\u9fff]{4}$/.test(x.wrong))) p.push('成语找错字条目格式异常')
+  if (!Array.isArray(snap.pianpang) || snap.pianpang.length < 60) p.push('偏旁拼字不足 60 条：' + (snap.pianpang?.length || 0))
+  if (snap.pianpang && (new Set(snap.pianpang.map((x) => x.answer)).size !== snap.pianpang.length || snap.pianpang.some((x) => !x.parts?.length || Array.from(x.answer).length !== 1 || !x.hint))) p.push('偏旁拼字条目格式异常')
   return p
 }
 
@@ -182,8 +243,9 @@ function write() {
   writeFileSync(resolve(OUT, 'chaizi.json'), JSON.stringify(snap.chaizi) + '\n')
   writeFileSync(resolve(OUT, 'jieju.json'), JSON.stringify(snap.jieju) + '\n')
   writeFileSync(resolve(OUT, 'cuozi.json'), JSON.stringify(snap.cuozi) + '\n')
+  writeFileSync(resolve(OUT, 'pianpang.json'), JSON.stringify(snap.pianpang) + '\n')
   writeFileSync(resolve(OUT, 'manifest.json'), JSON.stringify(snap.manifest, null, 2) + '\n')
-  console.log(`[ok] 游戏数据快照：飞花令诗句 ${snap.feihua.length} · 成语 ${snap.chengyu.length} · 歇后语 ${snap.xiehouyu.length} · 对联 ${snap.duilian.length} · 拆字 ${snap.chaizi.length} · 接句 ${snap.jieju.length} · 找错字 ${snap.cuozi.length}`)
+  console.log(`[ok] 游戏数据快照：飞花令诗句 ${snap.feihua.length} · 成语 ${snap.chengyu.length} · 歇后语 ${snap.xiehouyu.length} · 对联 ${snap.duilian.length} · 拆字 ${snap.chaizi.length} · 接句 ${snap.jieju.length} · 找错字 ${snap.cuozi.length} · 偏旁拼字 ${snap.pianpang.length}`)
 }
 
 function loadSnap() {
@@ -195,6 +257,7 @@ function loadSnap() {
     chaizi: rj(resolve(OUT, 'chaizi.json')),
     jieju: rj(resolve(OUT, 'jieju.json')),
     cuozi: rj(resolve(OUT, 'cuozi.json')),
+    pianpang: rj(resolve(OUT, 'pianpang.json')),
     manifest: rj(resolve(OUT, 'manifest.json')),
   }
 }
@@ -205,12 +268,12 @@ function check() {
   const problems = problemsOf(snap)
   if (existsSync(SOURCES.poems) && existsSync(SOURCES.chengyu) && existsSync(SOURCES.xiehouyu) && existsSync(SOURCES.duilian)) {
     const fresh = buildSnapshots()
-    for (const k of ['feihua', 'chengyu', 'xiehouyu', 'duilian', 'chaizi', 'jieju', 'cuozi']) if (JSON.stringify(fresh[k]) !== JSON.stringify(snap[k])) problems.push(`${k} 快照与内容仓不一致`)
+    for (const k of ['feihua', 'chengyu', 'xiehouyu', 'duilian', 'chaizi', 'jieju', 'cuozi', 'pianpang']) if (JSON.stringify(fresh[k]) !== JSON.stringify(snap[k])) problems.push(`${k} 快照与内容仓不一致`)
     if (JSON.stringify(fresh.manifest) !== JSON.stringify(snap.manifest)) problems.push('manifest 与内容仓不一致')
   }
   for (const p of problems) console.error('[!!] ' + p)
   if (problems.length) return 1
-  console.log(`[ok] 游戏数据快照自洽：${snap.manifest.counts.feihua} 句诗 · ${snap.manifest.counts.chengyu} 成语 · ${snap.manifest.counts.xiehouyu} 歇后语 · ${snap.manifest.counts.duilian} 副对联 · ${snap.manifest.counts.chaizi} 拆字 · ${snap.manifest.counts.jieju} 接句 · ${snap.manifest.counts.cuozi} 找错字`)
+  console.log(`[ok] 游戏数据快照自洽：${snap.manifest.counts.feihua} 句诗 · ${snap.manifest.counts.chengyu} 成语 · ${snap.manifest.counts.xiehouyu} 歇后语 · ${snap.manifest.counts.duilian} 副对联 · ${snap.manifest.counts.chaizi} 拆字 · ${snap.manifest.counts.jieju} 接句 · ${snap.manifest.counts.cuozi} 找错字 · ${snap.manifest.counts.pianpang} 偏旁拼字`)
   return 0
 }
 

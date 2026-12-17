@@ -22,6 +22,7 @@ export function buildChaiziRounds(items: any[], rng?: () => number, count?: numb
 export function buildJiejuRound(items: any[], rng?: () => number, used?: Set<string>): any
 export function buildJiejuRounds(items: any[], rng?: () => number, count?: number): any[]
 export function buildCuoziRounds(items: any[], rng?: () => number, count?: number): any[]
+export function buildPianpangRounds(items: any[], rng?: () => number, count?: number): any[]
 export function bestKey(game: string): string
 export function historyKey(game: string): string
 export function summarize(answers: any[], rounds: any[]): any

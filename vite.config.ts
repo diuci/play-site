@@ -23,7 +23,8 @@ export default defineConfig({
         duilian: fileURLToPath(new URL('./duilian/index.html', import.meta.url)),
         chaizi: fileURLToPath(new URL('./chaizi/index.html', import.meta.url)),
         jieju: fileURLToPath(new URL('./jieju/index.html', import.meta.url)),
-        cuozi: fileURLToPath(new URL('./cuozi/index.html', import.meta.url))
+        cuozi: fileURLToPath(new URL('./cuozi/index.html', import.meta.url)),
+        pianpang: fileURLToPath(new URL('./pianpang/index.html', import.meta.url))
       }
     }
   }

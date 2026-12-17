@@ -210,3 +210,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cinnabar); outl
 .board-pause h2{font-family:var(--round);margin:0}
 .board-pause p{color:var(--ink-soft);max-width:40ch;margin:0}
 .board-play-paused{min-height:120px}
+
+/* 偏旁拼字 */
+.pianpang-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.pianpang-line>span{display:inline-flex;align-items:center;gap:8px}
+.pianpang-line .pp-part{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:52px;padding:0 10px;border:1.5px solid var(--line-strong,rgba(120,96,66,.38));border-radius:12px;background:var(--paper-2,#fffaf0);font-family:var(--round);font-size:clamp(24px,3vw,30px);line-height:1}
+@media(max-width:520px){.pianpang-line .pp-part{min-width:44px;height:44px}}

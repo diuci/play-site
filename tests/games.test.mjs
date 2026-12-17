@@ -5,7 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   buildChengyuRounds, buildXiehouyuRounds, buildDuilianRounds,
-  buildJiejuRounds, buildCuoziRounds,
+  buildJiejuRounds, buildCuoziRounds, buildPianpangRounds,
   linkKind, chengyuMeta, scoreGain, summarize,
   DAILY_CHARS, toCjk, dailyKey, dailyFeihuaChar, feihuaPool, judgeFeihua, feihuaHint,
 } from '../src/games/logic.mjs'
@@ -13,7 +13,7 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const rj = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/games', name), 'utf8'))
 const feihua = rj('feihua.json'), chengyu = rj('chengyu.json'), xiehouyu = rj('xiehouyu.json'), duilian = rj('duilian.json')
-const jieju = rj('jieju.json'), cuozi = rj('cuozi.json')
+const jieju = rj('jieju.json'), cuozi = rj('cuozi.json'), pianpang = rj('pianpang.json')
 const manifest = rj('manifest.json')
 // 可复现的伪随机数：LCG
 const seeded = (seed = 1234567) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)
@@ -34,6 +34,10 @@ test('快照数量与 manifest 一致', () => {
   assert.ok(feihua.every((x) => x.t && x.title && x.author))
   assert.ok(jieju.every((x) => x.upper && x.lower && x.title && x.author && x.upper !== x.lower))
   assert.ok(cuozi.every((x) => x.word !== x.wrong && x.word.length === 4 && x.wrong.length === 4 && x.tip))
+  assert.equal(pianpang.length, manifest.counts.pianpang)
+  assert.ok(pianpang.length >= 60)
+  assert.equal(new Set(pianpang.map((x) => x.answer)).size, pianpang.length)
+  assert.ok(pianpang.every((x) => x.parts.length >= 2 && Array.from(x.answer).length === 1 && x.hint && x.kind))
 })
 
 test('飞花令每日令字：按日期种子轮换，诗库每个令字都有充足诗句', () => {
@@ -166,11 +170,19 @@ test('诗词接句与成语找错字：四选一唯一正确、答案可靠', ()
       assert.equal(new Set(r.options.map((o) => o.text)).size, 4)
       assert.ok(r.options.filter((o) => !o.correct).every((o) => o.note.includes('错字')))
     }
+    const pr = buildPianpangRounds(pianpang, seeded(seed), 8)
+    assert.equal(pr.length, 8, `pianpang seed ${seed}`)
+    for (const r of pr) {
+      assert.equal(r.options.length, 4)
+      assert.equal(r.options.filter((o) => o.correct).length, 1)
+      assert.equal(r.options[r.answer].text, r.item.answer)
+      assert.equal(new Set(r.options.map((o) => o.text)).size, 4)
+    }
   }
 })
 
 test('前后端入口契约：七个静态页与大厅入口俱全', () => {
-  for (const [id, title] of [['feihua', '飞花令'], ['chengyu', '成语接龙'], ['xiehouyu', '歇后语配对'], ['duilian', '对联拼配'], ['chaizi', '拆字合体'], ['jieju', '诗词接句'], ['cuozi', '成语找错字']]) {
+  for (const [id, title] of [['feihua', '飞花令'], ['chengyu', '成语接龙'], ['xiehouyu', '歇后语配对'], ['duilian', '对联拼配'], ['chaizi', '拆字合体'], ['jieju', '诗词接句'], ['cuozi', '成语找错字'], ['pianpang', '偏旁拼字']]) {
     const html = fs.readFileSync(path.join(ROOT, id, 'index.html'), 'utf8')
     assert.ok(html.includes(`data-game="${id}"`), id)
     assert.ok(html.includes('/src/game-main.ts'), id)
@@ -178,7 +190,7 @@ test('前后端入口契约：七个静态页与大厅入口俱全', () => {
     assert.ok(seo.includes(`rel: '${id}/index.html'`) && seo.includes(`https://play.diuci.com/${id}/`), id)
   }
   const app = fs.readFileSync(path.join(ROOT, 'src/App.vue'), 'utf8')
-  for (const href of ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/', '/jieju/', '/cuozi/']) assert.ok(app.includes(`href="${href}"`) || app.includes(`href: '${href}'`) || app.includes(`href: "${href}"`))
+  for (const href of ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/', '/jieju/', '/cuozi/', '/pianpang/']) assert.ok(app.includes(`href="${href}"`) || app.includes(`href: '${href}'`) || app.includes(`href: "${href}"`))
   assert.ok(fs.readFileSync(path.join(ROOT, 'src/games/PlayGame.vue'), 'utf8').includes('localStorage'))
   const feihuaVue = fs.readFileSync(path.join(ROOT, 'src/games/FeihuaGame.vue'), 'utf8')
   assert.ok(feihuaVue.includes('localStorage') && feihuaVue.includes('dailyFeihuaChar') && feihuaVue.includes('data-feihua-input'))

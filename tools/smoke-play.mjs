@@ -42,7 +42,8 @@ const GAMES = [
   { id: 'duilian', name: '对联拼配', rounds: 8 },
   { id: 'chaizi', name: '拆字合体', rounds: 8 },
   { id: 'jieju', name: '诗词接句', rounds: 8 },
-  { id: 'cuozi', name: '成语找错字', rounds: 8 }
+  { id: 'cuozi', name: '成语找错字', rounds: 8 },
+  { id: 'pianpang', name: '偏旁拼字', rounds: 8 }
 ]
 
 try {
@@ -53,9 +54,9 @@ try {
     await page.setViewport({ width, height: 900 })
     await page.goto(base + '/', { waitUntil: 'networkidle0' })
     const home = await page.evaluate(() => ({
-      hubLinks: ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/', '/jieju/', '/cuozi/'].filter(href => document.querySelector(`a[href="${href}"]`))
+      hubLinks: ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/', '/jieju/', '/cuozi/', '/pianpang/'].filter(href => document.querySelector(`a[href="${href}"]`))
     }))
-    if (home.hubLinks.length !== 8) problems.push(`${width}px 游戏大厅缺少入口：${home.hubLinks.join(',')}`)
+    if (home.hubLinks.length !== 9) problems.push(`${width}px 游戏大厅缺少入口：${home.hubLinks.join(',')}`)
     await shellCheck(page, width, '游戏大厅', errors)
     await page.goto(base + '/lost-moon/', { waitUntil: 'networkidle0' })
     await shellCheck(page, width, '遗失月冕', errors)

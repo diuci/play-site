@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
-  buildChengyuRounds, buildXiehouyuRounds, buildDuilianRounds, buildChaiziRounds, buildJiejuRounds, buildCuoziRounds,
+  buildChengyuRounds, buildXiehouyuRounds, buildDuilianRounds, buildChaiziRounds, buildJiejuRounds, buildCuoziRounds, buildPianpangRounds,
   scoreGain, bestKey, historyKey,
 } from './logic.mjs'
 import chengyuData from '../data/games/chengyu.json'
@@ -10,15 +10,16 @@ import duilianData from '../data/games/duilian.json'
 import chaiziData from '../data/games/chaizi.json'
 import jiejuData from '../data/games/jieju.json'
 import cuoziData from '../data/games/cuozi.json'
+import pianpangData from '../data/games/pianpang.json'
 import { setGameRecord, getGameRecord, recordRecent } from '../../vendor/diuci-core/runtime/progress.mjs'
 
-type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi' | 'jieju' | 'cuozi'
+type GameId = 'feihua' | 'chengyu' | 'xiehouyu' | 'duilian' | 'chaizi' | 'jieju' | 'cuozi' | 'pianpang'
 const props = defineProps<{ game: GameId }>()
 
 const LIMIT_SECONDS = 60
 const ROUNDS = 8
-const gameLabels: Record<GameId, string> = { feihua: '飞花令', chengyu: '成语接龙', xiehouyu: '歇后语配对', duilian: '对联拼配', chaizi: '拆字合体', jieju: '诗词接句', cuozi: '成语找错字' }
-const wrongLabels: Record<GameId, string> = { feihua: '这句里没有令字', chengyu: '这题没接上', xiehouyu: '没配对上', duilian: '没对上原配', chaizi: '没拆对字', jieju: '下句没接上', cuozi: '这里有个错别字' }
+const gameLabels: Record<GameId, string> = { feihua: '飞花令', chengyu: '成语接龙', xiehouyu: '歇后语配对', duilian: '对联拼配', chaizi: '拆字合体', jieju: '诗词接句', cuozi: '成语找错字', pianpang: '偏旁拼字' }
+const wrongLabels: Record<GameId, string> = { feihua: '这句里没有令字', chengyu: '这题没接上', xiehouyu: '没配对上', duilian: '没对上原配', chaizi: '没拆对字', jieju: '下句没接上', cuozi: '这里有个错别字', pianpang: '部件没拼对' }
 
 const phase = ref<'idle' | 'playing' | 'done'>('idle')
 const practiceMode = ref(false)
@@ -94,7 +95,7 @@ function saveStore(rec: any) {
   } catch { /* 无痕模式：不阻断游戏 */ }
   try {
     const prev = getGameRecord('play', props.game) || {}
-    const titles: Record<string, string> = { chengyu: '成语接龙', xiehouyu: '歇后语配对', duilian: '对联拼配', chaizi: '拆字合体', jieju: '诗词接句', cuozi: '成语找错字' }
+    const titles: Record<string, string> = { chengyu: '成语接龙', xiehouyu: '歇后语配对', duilian: '对联拼配', chaizi: '拆字合体', jieju: '诗词接句', cuozi: '成语找错字', pianpang: '偏旁拼字' }
     setGameRecord('play', props.game, { best: Math.max(Number(prev.best) || 0, score.value), lastScore: score.value, plays: (Number(prev.plays) || 0) + 1, lastAt: Date.now() })
     recordRecent('play', { type: 'game', id: props.game, title: titles[props.game] || props.game, url: '/' + props.game + '/', sub: '游戏战绩' })
   } catch { /* 存储不可用时静默降级 */ }
@@ -107,6 +108,7 @@ function genRounds(): any[] {
   if (props.game === 'chaizi') return buildChaiziRounds(chaiziData as any, rng, ROUNDS)
   if (props.game === 'jieju') return buildJiejuRounds(jiejuData as any, rng, ROUNDS)
   if (props.game === 'cuozi') return buildCuoziRounds(cuoziData as any, rng, ROUNDS)
+  if (props.game === 'pianpang') return buildPianpangRounds(pianpangData as any, rng, ROUNDS)
   return buildDuilianRounds(duilianData as any, rng, ROUNDS)
 }
 function stopTimer() { if (timer) { clearInterval(timer); timer = null } }
@@ -184,7 +186,7 @@ function optionText(r: any, o: any) {
   if (props.game === 'chengyu') return o.word
   if (props.game === 'chaizi') return o.text
   if (props.game === 'jieju') return o.text
-  if (props.game === 'cuozi') return o.text
+  if (props.game === 'cuozi' || props.game === 'pianpang') return o.text
   return o.text
 }
 function explain(r: any, o: any) {
@@ -206,6 +208,10 @@ function explain(r: any, o: any) {
     const src = `${r.item.dynasty ? r.item.dynasty + '·' : ''}${r.item.author}《${r.item.title}》`
     if (!o.correct) return `「${o.text}」接不上「${r.item.upper}」；原句下句是「${r.item.lower}」，出自${src}。`
     return `上句「${r.item.upper}」，下句「${r.item.lower}」，出自${src}。`
+  }
+  if (props.game === 'pianpang') {
+    if (!o.correct) return `「${o.text}」对不上题面的部件；正确答案是「${r.item.answer}」。`
+    return `「${r.item.parts.join(' + ')}」合起来就是「${r.item.answer}」，${r.item.kind}结构。${r.item.hint}。`
   }
   if (props.game === 'cuozi') {
     if (!o.correct) return `「${o.text}」有错别字：${o.note || ''}。本题正确写法是「${r.item.word}」。`
@@ -268,9 +274,9 @@ watch(() => props.game, () => { reset(); loadStore() })
 
     <!-- 开始界面 -->
     <div v-if="phase === 'idle'" class="board-start">
-      <div class="start-mark" aria-hidden="true">{{ game === 'feihua' ? '月' : game === 'chengyu' ? '成' : game === 'xiehouyu' ? '歇' : game === 'chaizi' ? '字' : game === 'jieju' ? '句' : game === 'cuozi' ? '正' : '对' }}</div>
+      <div class="start-mark" aria-hidden="true">{{ game === 'feihua' ? '月' : game === 'chengyu' ? '成' : game === 'xiehouyu' ? '歇' : game === 'chaizi' ? '字' : game === 'jieju' ? '句' : game === 'cuozi' ? '正' : game === 'pianpang' ? '拼' : '对' }}</div>
       <h2>{{ gameLabels[game] }} · 准备开始</h2>
-      <p>{{ game === 'feihua' ? '60 秒内完成 8 道寻诗题，看看你能认出多少句含令字的诗。' : game === 'chengyu' ? '用同字或同音把八个成语首尾接成一条龙。' : game === 'xiehouyu' ? '八组歇后语，前句配后句，选出最准的那个意思。' : game === 'chaizi' ? '八条字谜，看拆合、会意与增损，从四个字里选出谜底。' : game === 'jieju' ? '八句诗，给出上句，从四个下句里接上原配下句。' : game === 'cuozi' ? '八个成语，四选一，找出没有错别字的正确写法。' : '八副对联，看对仗、看字数、看意境，为上联找原配下联。' }}</p>
+      <p>{{ game === 'feihua' ? '60 秒内完成 8 道寻诗题，看看你能认出多少句含令字的诗。' : game === 'chengyu' ? '用同字或同音把八个成语首尾接成一条龙。' : game === 'xiehouyu' ? '八组歇后语，前句配后句，选出最准的那个意思。' : game === 'chaizi' ? '八条字谜，看拆合、会意与增损，从四个字里选出谜底。' : game === 'jieju' ? '八句诗，给出上句，从四个下句里接上原配下句。' : game === 'cuozi' ? '八个成语，四选一，找出没有错别字的正确写法。' : game === 'pianpang' ? '八个常用字，看部件拼合，从四个候选字里选出正确整字。' : '八副对联，看对仗、看字数、看意境，为上联找原配下联。' }}</p>
       <button type="button" class="btn-main" data-action="start" @click="start(false)">开始一局 <span aria-hidden="true">→</span></button>
       <div class="start-extra">
         <button type="button" class="btn-ghost" data-action="daily" @click="start(true)">每日挑战（{{ todayStr }}）</button>
@@ -347,6 +353,13 @@ watch(() => props.game, () => { reset(); loadStore() })
         <p class="prompt-sub">从四个下句里挑出同一首诗的原句</p>
       </div>
 
+      <!-- 偏旁拼字 -->
+      <div v-else-if="game === 'pianpang'" class="prompt prompt-pianpang">
+        <span class="prompt-chip">偏旁拼字 · 部件合体</span>
+        <p class="riddle-line pianpang-line"><span v-for="(p, pi) in round.item.parts" :key="pi"><b class="pp-part">{{ p }}</b><em v-if="pi !== round.item.parts.length - 1" aria-hidden="true">+</em></span><em>——？</em></p>
+        <p class="prompt-sub">把上面的部件合起来，从四个字里选出正确整字</p>
+      </div>
+
       <!-- 成语找错字 -->
       <div v-else-if="game === 'cuozi'" class="prompt prompt-cuozi">
         <span class="prompt-chip">成语找错字 · 四选一</span>
@@ -354,7 +367,7 @@ watch(() => props.game, () => { reset(); loadStore() })
         <p class="prompt-sub">三个干扰项各藏着一个常见错字，选对正确写法</p>
       </div>
 
-      <div class="options" :class="{ tight: game === 'chengyu' || game === 'jieju' || game === 'cuozi' }">
+      <div class="options" :class="{ tight: game === 'chengyu' || game === 'jieju' || game === 'cuozi' || game === 'pianpang' }">
         <button
           v-for="(o, i) in options"
           :key="i"
@@ -411,7 +424,7 @@ watch(() => props.game, () => { reset(); loadStore() })
         <h3>错题回看（{{ review.length }}）</h3>
         <ul class="review-list">
           <li v-for="it in review" :key="it.roundIdx">
-            <p class="rev-q">{{ it.roundIdx + 1 }}. <template v-if="game === 'feihua'">令字「{{ it.r.char }}」</template><template v-else-if="game === 'chengyu'">{{ it.r.current.word }} → ？</template><template v-else-if="game === 'xiehouyu'">{{ it.r.item.riddle }}——？</template><template v-else-if="game === 'chaizi'">{{ it.r.item.riddle }}——打一字？</template><template v-else-if="game === 'jieju'">{{ it.r.item.upper }}，？</template><template v-else-if="game === 'cuozi'">哪个成语写法正确？</template><template v-else>{{ it.r.item.upper }} → ？</template></p>
+            <p class="rev-q">{{ it.roundIdx + 1 }}. <template v-if="game === 'feihua'">令字「{{ it.r.char }}」</template><template v-else-if="game === 'chengyu'">{{ it.r.current.word }} → ？</template><template v-else-if="game === 'xiehouyu'">{{ it.r.item.riddle }}——？</template><template v-else-if="game === 'chaizi'">{{ it.r.item.riddle }}——打一字？</template><template v-else-if="game === 'jieju'">{{ it.r.item.upper }}，？</template><template v-else-if="game === 'cuozi'">哪个成语写法正确？</template><template v-else-if="game === 'pianpang'">{{ it.r.item.parts.join(' + ') }} → ？</template><template v-else>{{ it.r.item.upper }} → ？</template></p>
             <p class="rev-a"><span class="bad">你选：{{ optionText(it.r, it.picked) }}</span><span class="ok">正确：{{ optionText(it.r, it.right) }}</span></p>
             <p class="rev-exp">{{ it.explain }}</p>
           </li>

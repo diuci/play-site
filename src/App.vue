@@ -70,7 +70,8 @@ const miniGames = [
   { href: '/duilian/', seal: '联', label: `上联配下联 · ${fmt(counts.duilian)} 副`, title: '对联拼配', desc: '看字数、看对仗、看意境，从四副字数相近的下联里挑出原配，附出处与对仗提示。', tags: ['对仗语感', '名联典故', '8 题一局'], tone: 'ink' },
   { href: '/chaizi/', seal: '字', label: '拆字合体 · 字谜四选一', title: '拆字合体', desc: '一条字谜，四个候选字。看拆字、增损与会意，把谜面和谜底对上号，支持每日挑战与练习模式。', tags: ['拆字增损', '字谜真源', '8 题一局'], tone: 'celadon' },
   { href: '/jieju/', seal: '句', label: `上句接下句 · ${fmt(counts.jieju)} 对`, title: '诗词接句', desc: '给出上句，从四个下句里挑出同一首诗的原配。干扰项字数相近，考的是意境与语感。', tags: ['名句接龙', '出处提示', '8 题一局'], tone: 'peach' },
-  { href: '/cuozi/', seal: '正', label: '成语找错字 · 易错字专项', title: '成语找错字', desc: '四个成语只有一个没有错别字。干扰项全部来自学语文自产易错字表，答后看辨析口诀。', tags: ['错别字辨析', '易错字表', '8 题一局'], tone: 'gold' }
+  { href: '/cuozi/', seal: '正', label: '成语找错字 · 易错字专项', title: '成语找错字', desc: '四个成语只有一个没有错别字。干扰项全部来自学语文自产易错字表，答后看辨析口诀。', tags: ['错别字辨析', '易错字表', '8 题一局'], tone: 'gold' },
+  { href: '/pianpang/', seal: '拼', label: `部件合体 · ${fmt(counts.pianpang)} 字`, title: '偏旁拼字', desc: '看部件，猜整字。日加月是「明」，木并木是「林」，四选一，答后看结构与记忆提示。', tags: ['偏旁部件', '常用字辨析', '8 题一局'], tone: 'celadon' }
 ]
 
 </script>
@@ -82,15 +83,15 @@ const miniGames = [
     <main v-if="!isGame" class="dc-page-in play-main" id="main-content" tabindex="-1">
       <section class="hub-hero dc-container">
         <div class="hero-copy">
-          <span class="play-kicker">中文游戏乐园 · 六款游戏</span>
+          <span class="play-kicker">中文游戏乐园 · 九款游戏</span>
           <h1>玩中文，<br>也玩得认真。</h1>
-          <p>一枚甲骨字弹，一场飞花令，一条成语龙，一副歇后语，一对老对联，还有拆字合体。全部打开就玩：不用注册，没有下载，成绩只记在自己的浏览器里。</p>
+          <p>一枚甲骨字弹，一场飞花令，一条成语龙，一副歇后语，一对老对联，还有拆字合体、诗词接句、成语找错字与偏旁拼字。全部打开就玩：不用注册，没有下载，成绩只记在自己的浏览器里。</p>
           <div class="hero-actions">
             <a class="dc-button" href="/lost-moon/">开始月冕突围</a>
             <a class="dc-chip" href="/feihua/">先玩飞花令</a>
           </div>
           <div class="hero-stats" aria-label="游戏乐园概览">
-            <div><b>6</b><span>款游戏</span></div>
+            <div><b>9</b><span>款游戏</span></div>
             <div><b>{{ fmt(counts.feihua) }}</b><span>句诗文</span></div>
             <div><b>{{ fmt(counts.chengyu + counts.xiehouyu + counts.duilian) }}</b><span>条成语俗语</span></div>
             <div><b>0</b><span>注册 / 下载</span></div>

@@ -309,6 +309,31 @@ export function buildCuoziRounds(items, rng = Math.random, count = 8) {
   return rounds
 }
 
+/* ---------------- 偏旁拼字 ---------------- */
+export function buildPianpangRounds(items, rng = Math.random, count = 8) {
+  if (!Array.isArray(items) || items.length < 4) return []
+  const order = shuffle(items, rng).slice(0, count)
+  const rounds = []
+  for (const item of order) {
+    const seen = new Set([item.answer])
+    const sameLen = shuffle(items.filter((x) => x.id !== item.id && x.parts.length === item.parts.length), rng)
+    const rest = shuffle(items.filter((x) => x.id !== item.id && x.parts.length !== item.parts.length), rng)
+    const decoys = []
+    for (const o of [...sameLen, ...rest]) {
+      if (seen.has(o.answer)) continue
+      seen.add(o.answer); decoys.push(o)
+      if (decoys.length === 3) break
+    }
+    if (decoys.length < 3) continue
+    const options = shuffle([
+      { text: item.answer, correct: true },
+      ...decoys.map((d) => ({ text: d.answer, correct: false })),
+    ], rng)
+    rounds.push({ item, options, answer: options.findIndex((o) => o.correct) })
+  }
+  return rounds
+}
+
 export function bestKey(game) { return `diuci-play:${game}:best` }
 export function historyKey(game) { return `diuci-play:${game}:history` }
 

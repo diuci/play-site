@@ -11,9 +11,9 @@ const fmt = n => Number(n).toLocaleString('en-US')
 const pages = [
   {
     rel: 'index.html', title: '游戏乐园 · 玩中文，也玩得认真 | 丢词夺理',
-    description: '丢词夺理游戏乐园：八款中文游戏——遗失月冕甲骨突围、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字，打开就玩，不用注册。',
+    description: '丢词夺理游戏乐园：九款中文游戏——遗失月冕甲骨突围、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字，打开就玩，不用注册。',
     canonical: 'https://play.diuci.com/', schemaType: 'WebPage',
-    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>游戏乐园</h1><p>玩中文，也玩得认真。八款游戏打开就玩：遗失月冕、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字。</p><section><h2>遗失月冕：甲骨突围</h2><p>从少笔画启字打到复杂古篆，Boss 击破后可选择字义穿透、甲骨回响、铭文速写等强化。</p><a href="/lost-moon/">开始游戏</a></section><section><h2>文字小游戏</h2><ul><li><a href="/feihua/">飞花令</a>：每日令字，60 秒默写含令字的诗句。</li><li><a href="/chengyu/">成语接龙</a>：同字或同音首尾相衔。</li><li><a href="/xiehouyu/">歇后语配对</a>：四选一，前句配后句。</li><li><a href="/duilian/">对联拼配</a>：为上联挑出原配下联。</li><li><a href="/chaizi/">拆字合体</a>：看拆字增损，四选一猜谜底。</li><li><a href="/jieju/">诗词接句</a>：给上句，四选一补出原配下句。</li><li><a href="/cuozi/">成语找错字</a>：四选一，挑出没有错别字的成语。</li></ul></section></section></main>'
+    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>游戏乐园</h1><p>玩中文，也玩得认真。九款游戏打开就玩：遗失月冕、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字。</p><section><h2>遗失月冕：甲骨突围</h2><p>从少笔画启字打到复杂古篆，Boss 击破后可选择字义穿透、甲骨回响、铭文速写等强化。</p><a href="/lost-moon/">开始游戏</a></section><section><h2>文字小游戏</h2><ul><li><a href="/feihua/">飞花令</a>：每日令字，60 秒默写含令字的诗句。</li><li><a href="/chengyu/">成语接龙</a>：同字或同音首尾相衔。</li><li><a href="/xiehouyu/">歇后语配对</a>：四选一，前句配后句。</li><li><a href="/duilian/">对联拼配</a>：为上联挑出原配下联。</li><li><a href="/chaizi/">拆字合体</a>：看拆字增损，四选一猜谜底。</li><li><a href="/jieju/">诗词接句</a>：给上句，四选一补出原配下句。</li><li><a href="/cuozi/">成语找错字</a>：四选一，挑出没有错别字的成语。</li><li><a href="/pianpang/">偏旁拼字</a>：看部件合体，四选一选出正确整字。</li></ul></section></section></main>'
   },
   {
     rel: 'lost-moon/index.html', title: '遗失月冕：甲骨突围 | 丢词夺理游戏乐园',
@@ -62,6 +62,12 @@ const pages = [
     description: '成语找错字：每题四个成语，只有一个没有错别字；干扰项来自学语文自产易错字表，答后看辨析口诀。',
     canonical: 'https://play.diuci.com/cuozi/', schemaType: 'Game',
     body: `<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>成语找错字</h1><p>四个成语，只有一个写法完全正确。三个干扰项各藏着一个常见错别字，找出它。</p><section><h2>玩法</h2><p>每局 8 题，正确项与三个错字干扰项分别取自学语文易错字表的 ${counts.cuozi} 条成语；答题后展示易错字口诀与正确写法。</p></section><section><h2>成语从哪里来</h2><p>成语选自学语文字辨库与积累馆成语库，错字与辨析均为站内自产内容。</p><a href="https://k12.diuci.com/zibian/">去学语文看字词辨析</a></section></section></main>`
+  },
+  {
+    rel: 'pianpang/index.html', title: '偏旁拼字 · 部件合体 | 丢词夺理游戏乐园',
+    description: '偏旁拼字：题面给出两到三个部件，从四个候选字里选出正确整字，答后看字形结构与记忆提示。',
+    canonical: 'https://play.diuci.com/pianpang/', schemaType: 'Game',
+    body: `<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>偏旁拼字</h1><p>看清部件，再合整字。日与月相合是「明」，木与木并立是「林」，从四个候选字里挑出拼对的那个。</p><section><h2>玩法</h2><p>每局 8 题，题面给出两到三个常用部件，四个候选字里只有一个正好由这些部件组成；答后展示整字结构、部件写法与记忆提示。题库 ${counts.pianpang} 字，取自站内自产常用字部件表。</p></section><section><h2>还能这样学</h2><p>想先看字形与字源，可去画甲骨；想用字谜练拆合，可去猜字谜。</p><a href="https://zimi.diuci.com/">去猜字谜看字谜工坊</a></section></section></main>`
   }
 ]
 function replaceBlock(html, start, end, value) {
@@ -100,7 +106,7 @@ function check() {
     else if (fs.readFileSync(source, 'utf8') !== fs.readFileSync(built, 'utf8')) problems.push(rel + ' 源码与产物不一致')
   }
   if (problems.length) throw new Error(problems.join('\n'))
-  console.log('[ok] Play SEO：首页、月冕与七款游戏页、meta/JSON-LD、robots、sitemap 全部通过')
+  console.log('[ok] Play SEO：首页、月冕与八款游戏页、meta/JSON-LD、robots、sitemap 全部通过')
 }
 if (process.argv.includes('--check')) {
   try { check() } catch (error) { console.error('[check-seo] ' + error.message); process.exitCode = 1 }
