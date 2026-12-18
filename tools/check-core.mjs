@@ -6,7 +6,15 @@ import { renderFooter, renderHeader, renderTabBar } from '../vendor/diuci-core/r
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const IDS = ['home', 'k12', 'ciju', 'jiagu', 'lian', 'zimi', 'handle', 'play']
-const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+const sha256 = file => {
+  let buf = fs.readFileSync(file)
+  // 文本按 LF 规范化后哈希：Windows 工作区 CRLF 与 Linux CI / Git 远端 LF 必须得到同一摘要
+  if (!buf.includes(0)) {
+    const text = buf.toString('utf8')
+    if (text.includes('\r\n')) buf = Buffer.from(text.replace(/\r\n/g, '\n'), 'utf8')
+  }
+  return crypto.createHash('sha256').update(buf).digest('hex')
+}
 function walk(dir) {
   if (!fs.existsSync(dir)) return []
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -28,9 +36,10 @@ if (JSON.stringify(sites.map(site => site.id)) !== JSON.stringify(IDS)) problems
 if (/moon|inkwave|月冕|大作战/i.test(JSON.stringify(sites))) problems.push('统一核心包含已下线站点')
 for (const render of [renderHeader, renderFooter, renderTabBar]) {
   const html = render({ currentSite: 'play' })
-  if (!html.includes('https://play.diuci.com/')) problems.push('核心组件未标记 Play 本站')
+  if (render === renderTabBar) { if (!html.includes('aria-current="page"')) problems.push('移动底栏未标记当前支柱') }
+  else if (!html.includes('https://play.diuci.com/')) problems.push('核心组件未标记 Play 本站')
   const tabs = [...html.matchAll(/class="([^"]*)"/g)].filter(match => match[1].split(/\s+/).includes('dc-tab')).length
-  if (render === renderTabBar && tabs !== 8) problems.push('移动底栏必须为八项')
+  if (render === renderTabBar && tabs !== 5) problems.push('移动底栏必须为五项')
 }
 const source = fs.readFileSync(path.join(ROOT, 'src/App.vue'), 'utf8')
 for (const name of ['SiteHeader', 'SiteFooter', 'MobileTabBar']) if (!source.includes(name)) problems.push('缺少核心组件 ' + name)
@@ -48,3 +57,4 @@ for (const rel of ['index.html', 'lost-moon/index.html']) {
 }
 if (problems.length) throw new Error(problems.join('\n'))
 console.log(`[ok] check-core：${lock.version} vendor 哈希一致，八站/组件/主题契约通过`)
+
