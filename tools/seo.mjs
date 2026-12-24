@@ -11,9 +11,9 @@ const fmt = n => Number(n).toLocaleString('en-US')
 const pages = [
   {
     rel: 'index.html', title: '游戏乐园 · 玩中文，也玩得认真 | 丢词夺理',
-    description: '丢词夺理游戏乐园：九款中文游戏——遗失月冕甲骨突围、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字，打开就玩，不用注册。',
+    description: '丢词夺理游戏乐园：九款中文小游戏——遗失月冕甲骨突围、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字，点开就玩，不用注册。',
     canonical: 'https://play.diuci.com/', schemaType: 'WebPage',
-    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>游戏乐园</h1><p>玩中文，也玩得认真。九款游戏打开就玩：遗失月冕、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字。</p><section><h2>遗失月冕：甲骨突围</h2><p>从少笔画启字打到复杂古篆，Boss 击破后可选择字义穿透、甲骨回响、铭文速写等强化。</p><a href="/lost-moon/">开始游戏</a></section><section><h2>文字小游戏</h2><ul><li><a href="/feihua/">飞花令</a>：每日令字，60 秒默写含令字的诗句。</li><li><a href="/chengyu/">成语接龙</a>：同字或同音首尾相衔。</li><li><a href="/xiehouyu/">歇后语配对</a>：四选一，前句配后句。</li><li><a href="/duilian/">对联拼配</a>：为上联挑出原配下联。</li><li><a href="/chaizi/">拆字合体</a>：看拆字增损，四选一猜谜底。</li><li><a href="/jieju/">诗词接句</a>：给上句，四选一补出原配下句。</li><li><a href="/cuozi/">成语找错字</a>：四选一，挑出没有错别字的成语。</li><li><a href="/pianpang/">偏旁拼字</a>：看部件合体，四选一选出正确整字。</li></ul></section></section></main>'
+    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>游戏乐园</h1><p>玩中文，也玩得认真。九款小游戏点开就玩：遗失月冕、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字。</p><section><h2>遗失月冕：甲骨突围</h2><p>从少笔画启字打到复杂古篆，Boss 击破后可选择字义穿透、甲骨回响、铭文速写等强化。</p><a href="/lost-moon/">开始游戏</a></section><section><h2>文字小游戏</h2><ul><li><a href="/feihua/">飞花令</a>：每日令字，60 秒默写含令字的诗句。</li><li><a href="/chengyu/">成语接龙</a>：同字或同音首尾相衔。</li><li><a href="/xiehouyu/">歇后语配对</a>：四选一，前句配后句。</li><li><a href="/duilian/">对联拼配</a>：为上联挑出原配下联。</li><li><a href="/chaizi/">拆字合体</a>：看拆字增损，四选一猜谜底。</li><li><a href="/jieju/">诗词接句</a>：给上句，四选一补出原配下句。</li><li><a href="/cuozi/">成语找错字</a>：四选一，挑出没有错别字的成语。</li><li><a href="/pianpang/">偏旁拼字</a>：看部件合体，四选一选出正确整字。</li></ul></section></section></main>'
   },
   {
     rel: 'lost-moon/index.html', title: '遗失月冕：甲骨突围 | 丢词夺理游戏乐园',

@@ -83,9 +83,9 @@ const miniGames = [
     <main v-if="!isGame" class="dc-page-in play-main" id="main-content" tabindex="-1">
       <section class="hub-hero dc-container">
         <div class="hero-copy">
-          <span class="play-kicker">中文游戏乐园 · 九款游戏</span>
+          <span class="play-kicker">中文游戏乐园 · 九款点开就玩</span>
           <h1>玩中文，<br>也玩得认真。</h1>
-          <p>一枚甲骨字弹，一场飞花令，一条成语龙，一副歇后语，一对老对联，还有拆字合体、诗词接句、成语找错字与偏旁拼字。全部打开就玩：不用注册，没有下载，成绩只记在自己的浏览器里。</p>
+          <p>一枚甲骨字弹、一场飞花令、一条成语龙、一副歇后语、一对老对联，还有拆字合体、诗词接句、成语找错字和偏旁拼字。九款小游戏点开就能玩：不用注册、不用下载，成绩只记在自己的浏览器里。</p>
           <div class="hero-actions">
             <a class="dc-button" href="/lost-moon/">开始月冕突围</a>
             <a class="dc-chip" href="/feihua/">先玩飞花令</a>
