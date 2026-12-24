@@ -118,7 +118,7 @@ function finish() {
       practice: practiceMode.value,
     })
   }
-  liveText.value = `本局结束，得分 ${score.value} 分，共默写 ${answered.value.length} 句`
+  liveText.value = `本局结束，得分 ${score.value} 分，共写出 ${answered.value.length} 句`
 }
 function onEnter(e: KeyboardEvent) {
   e.preventDefault()

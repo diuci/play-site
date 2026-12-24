@@ -15,7 +15,7 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     kicker: '飞花令 · 诗词接令',
     title: '飞花令',
     seal: '令',
-    lead: '今日令字一出，满座寻诗。六十秒内默写含令字的诗句，须出自站内诗库，同一句不能重复。',
+    lead: '今日令字一出，满座寻诗。六十秒内写出含令字的诗句，须出自站内诗库，同一句不能重复。',
     rules: ['每日令字按日期轮换，同一天全站相同；', '60 秒内输入含令字的诗句，按 Enter 提交，标点可省略；', '答对 +10 分，连击每级再 +2（最高 +20），写错不扣分；', '可点「给个提示」看题头与出处；成绩只存在本机浏览器。'],
     used: '学语文 800 篇古诗文（课内必背 + 课外名篇）',
     links: [{ label: '学语文 · 800 篇古诗文', href: 'https://k12.diuci.com/' }, { label: '名句主题', href: 'https://k12.diuci.com/mingju' }, { label: '修辞卡片', href: 'https://k12.diuci.com/rhetoric/' }, { label: '积累馆 · 故事馆', href: 'https://ciju.diuci.com/gushi/' }],
