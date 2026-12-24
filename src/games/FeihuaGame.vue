@@ -190,8 +190,8 @@ onUnmounted(stopTimer)
     <div v-if="phase === 'idle'" class="board-start feihua-start">
       <div class="start-mark feihua-mark" aria-hidden="true">{{ char }}</div>
       <p class="feihua-day">今日令字 · {{ day }}</p>
-      <h2>六十秒，默写含「{{ char }}」的诗句</h2>
-      <p>从站内 {{ totalLines }} 句诗文里默写原句，含令字即可，同一句不能重复。答对 +10 分，连击每级再 +2（最高 +20）。</p>
+      <h2>六十秒，写出含「{{ char }}」的诗句</h2>
+      <p>从站内 {{ totalLines }} 句诗文里写出原句，含令字即可，同一句不能重复。答对 +10 分，连击每级再 +2（最高 +20）。</p>
       <p class="feihua-pool">今日诗库共 <b>{{ poolCount }}</b> 句可选 · 诗库取自公版古诗文语料</p>
       <button type="button" class="btn-main" data-action="start" @click="start">开始今日飞花令 <span aria-hidden="true">→</span></button>
       <label class="mode-check"><input v-model="practiceMode" type="checkbox"> 练习模式（关闭倒计时）</label>
@@ -205,7 +205,7 @@ onUnmounted(stopTimer)
     <div v-if="paused && phase === 'playing'" class="board-pause" role="dialog" aria-modal="true" aria-label="已暂停">
       <span class="start-mark" aria-hidden="true">{{ char }}</span>
       <h2>已暂停</h2>
-      <p>计时已停，准备好的时候继续默写。</p>
+      <p>计时已停，准备好的时候继续落笔。</p>
       <button type="button" class="btn-main" data-action="resume" @click="togglePause">继续答题 <span aria-hidden="true">→</span></button>
     </div>
     <div v-else-if="phase === 'playing'" class="board-play feihua-play">
@@ -262,14 +262,14 @@ onUnmounted(stopTimer)
         <span class="result-badge">{{ badge }}</span>
         <p class="result-label">飞花令 · 今日令字「{{ char }}」 · 本局得分</p>
         <p class="result-score" data-result-score>{{ score }}</p>
-        <p class="result-sub">默写 {{ answered.length }} 句 · 尝试 {{ attempts }} 次 · 最高连击 {{ bestStreak }} · 用时 {{ elapsed }} 秒<span v-if="score >= best && score > 0"> · 刷新本机最佳！</span></p>
+        <p class="result-sub">写出 {{ answered.length }} 句 · 尝试 {{ attempts }} 次 · 最高连击 {{ bestStreak }} · 用时 {{ elapsed }} 秒<span v-if="score >= best && score > 0"> · 刷新本机最佳！</span></p>
         <div class="result-actions">
           <button type="button" class="btn-main" data-action="restart" @click="start">再来一局</button>
           <a class="btn-ghost" href="/">换一款游戏</a>
         </div>
       </div>
       <div v-if="answered.length" class="review-box">
-        <h3>本局默写的诗句（{{ answered.length }}）</h3>
+        <h3>本局写出的诗句（{{ answered.length }}）</h3>
         <ul class="review-list feihua-result-list">
           <li v-for="(a, i) in answered" :key="a.line.t">
             <p class="rev-q">{{ i + 1 }}. {{ a.line.t }} <b class="ans-gain">+{{ a.gain }}</b></p>
