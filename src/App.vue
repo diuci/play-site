@@ -197,17 +197,17 @@ const miniGames = [
 .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);max-width:560px}
 .hero-stats div{display:flex;flex-direction:column}
 .hero-stats b{font-family:var(--round);font-size:24px;color:var(--cinnabar);line-height:1.2}
-.hero-stats span{font-size:12px;color:var(--ink-faint)}
+.hero-stats span{font-size:13px;color:var(--ink-faint)}
 .hero-orbit{position:relative;width:220px;height:220px;justify-self:center;border:2px dashed var(--line);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--wash-1),transparent 68%)}
 .hero-orbit span{font-family:var(--brush);font-size:78px;color:var(--cinnabar);transform:rotate(-8deg)}
-.hero-orbit i{position:absolute;width:26px;height:26px;border-radius:8px;background:var(--gold);right:8px;top:28px;rotate:12deg}
+.hero-orbit i{position:absolute;width:26px;height:26px;border-radius:var(--radius-sm);background:var(--gold);right:8px;top:28px;rotate:12deg}
 .hero-orbit b{position:absolute;left:4px;bottom:32px;font-family:var(--round);font-size:30px;color:var(--celadon);rotate:9deg}
 .hero-orbit em{position:absolute;right:18px;bottom:20px;font-style:normal;font-family:var(--round);font-size:22px;color:var(--gold);rotate:-8deg}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:18px 0 16px}
 .sec-kicker{color:var(--cinnabar);font-family:var(--round);font-size:13px;letter-spacing:.1em}
 .sec-head h2{font-family:var(--round);font-size:var(--dc-fs-h2);margin:4px 0 0}
 .sec-head p{color:var(--ink-faint);font-size:14px;max-width:40ch;margin:0;line-height:1.7}
-.feature-game{display:grid;grid-template-columns:1.05fr .95fr;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--card-grad);box-shadow:0 5px 0 var(--line),var(--shadow);text-decoration:none;color:inherit;transition:transform .16s ease}
+.feature-game{display:grid;grid-template-columns:1.05fr .95fr;overflow:hidden;border:1px solid var(--line);border-radius:var(--dc-card-radius);background:var(--card-grad);box-shadow:0 5px 0 var(--line),var(--shadow);text-decoration:none;color:inherit;transition:transform .16s ease}
 .feature-game:hover{transform:translateY(-2px)}
 .feature-cover{position:relative;min-height:100%;background:#0b0810}
 .feature-cover img{width:100%;height:100%;object-fit:cover;display:block}
@@ -220,39 +220,39 @@ const miniGames = [
 .game-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .game-facts div{display:flex;flex-direction:column}
 .game-facts b{font-family:var(--round);font-size:24px;color:var(--cinnabar);line-height:1.2}
-.game-facts span{color:var(--ink-faint);font-size:12px}
+.game-facts span{color:var(--ink-faint);font-size:13px}
 .enter-line{display:inline-flex;align-items:center;gap:6px;margin-top:18px;color:var(--cinnabar);font-family:var(--round);font-size:15px}
 .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
-.mini-card{display:flex;flex-direction:column;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--card-grad);box-shadow:0 4px 0 var(--line);text-decoration:none;color:inherit;transition:transform .16s ease,border-color .16s ease}
+.mini-card{display:flex;flex-direction:column;padding:18px;border:1px solid var(--line);border-radius:var(--dc-card-radius);background:var(--card-grad);box-shadow:0 4px 0 var(--line);text-decoration:none;color:inherit;transition:transform .16s ease,border-color .16s ease}
 .mini-card:hover{transform:translateY(-3px);border-color:var(--cinnabar)}
 .mini-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.mini-seal{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--cinnabar);color:var(--on-accent);font-family:var(--brush);font-size:26px;line-height:1}
+.mini-seal{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:var(--radius-sm);background:var(--cinnabar);color:var(--on-accent);font-family:var(--brush);font-size:26px;line-height:1}
 .mini-card.tone-celadon .mini-seal{background:var(--celadon)}
-.mini-card.tone-gold .mini-seal{background:var(--gold);color:#241a08}
+.mini-card.tone-gold .mini-seal{background:var(--gold);color:var(--on-accent)}
 .mini-card.tone-ink .mini-seal{background:var(--ink)}
-.mini-label{font-size:12px;color:var(--ink-faint);line-height:1.4}
+.mini-label{font-size:13px;color:var(--ink-faint);line-height:1.4}
 .mini-card h3{font-family:var(--round);font-size:var(--dc-fs-h3);margin:0 0 4px}
-.mini-card p{color:var(--ink-soft);font-size:14px;line-height:1.75;margin:0;flex:1}
+.mini-card p{color:var(--ink-soft);font-size:15px;line-height:1.8;margin:0;flex:1}
 .mini-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.mini-tags span{padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--ink-faint)}
+.mini-tags span{padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--ink-faint)}
 .mini-card .enter-line{margin-top:14px;font-size:14px}
 .hub-more{margin-top:18px}
-.more-card{border:1px solid var(--line);border-radius:24px;padding:22px 24px;background:color-mix(in srgb,var(--paper) 55%,transparent)}
+.more-card{border:1px solid var(--line);border-radius:var(--dc-card-radius);padding:22px 24px;background:color-mix(in srgb,var(--paper) 55%,transparent)}
 .more-card h2{font-family:var(--round);font-size:var(--dc-fs-h2);margin:0 0 6px}
-.more-card p{color:var(--ink-soft);font-size:14px;margin:0 0 12px}
+.more-card p{color:var(--ink-soft);font-size:15px;margin:0 0 12px}
 .more-links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
-.more-links a{color:var(--cinnabar);text-decoration:none}
+.more-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--cinnabar);text-decoration:none}
 .more-links a:hover{text-decoration:underline}
 .game-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-block:24px 14px}
 .game-heading h1{font-size:var(--dc-fs-h1);margin:8px 0 6px}
 .game-heading h1 small{font-size:.45em;color:var(--cinnabar);letter-spacing:.08em;margin-left:10px}
 .crumb{display:flex;gap:8px;color:var(--ink-faint);font-size:13px}
 .crumb a{color:var(--cinnabar)}
-.game-card{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--card-grad);box-shadow:0 5px 0 var(--line),var(--shadow)}
+.game-card{overflow:hidden;border:1px solid var(--line);border-radius:var(--dc-card-radius);background:var(--card-grad);box-shadow:0 5px 0 var(--line),var(--shadow)}
 .game-frame-wrap{background:#0b0810;padding:10px;position:relative}
-.game-frame{display:block;width:100%;height:calc(100dvh - 210px);min-height:min(520px,calc(100dvh - 120px));border:0;border-radius:20px;background:#0b0810}
+.game-frame{display:block;width:100%;height:calc(100dvh - 210px);min-height:min(520px,calc(100dvh - 120px));border:0;border-radius:var(--dc-card-radius);background:#0b0810}
 .game-float{display:none;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:20;gap:8px;align-items:center;justify-content:center;padding:5px;border-radius:999px;background:rgba(10,8,18,.82);border:1px solid rgba(255,209,102,.45);backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.35)}
-.game-float-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:6px 14px;border:1px solid rgba(255,209,102,.5);border-radius:999px;background:rgba(28,20,44,.86);color:#ffe6a8;font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.game-float-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 14px;border:1px solid rgba(255,209,102,.5);border-radius:999px;background:rgba(28,20,44,.86);color:#ffe6a8;font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .game-float-btn[aria-pressed="true"]{background:rgba(255,209,102,.26);color:#fff6d8}
 .game-float-btn:hover,.game-float-btn:focus-visible{border-color:#ffd166;color:#fff}
 .game-frame-wrap:fullscreen .game-float{display:flex}
@@ -273,9 +273,9 @@ const miniGames = [
   .sec-head{flex-direction:column;align-items:flex-start;gap:6px}
   .game-heading{align-items:flex-start;flex-direction:column;padding-block:18px 12px}
   .game-fullscreen{align-self:flex-start}
-  .game-card{border-radius:22px}
+  .game-card{border-radius:var(--dc-card-radius)}
   .game-frame-wrap{padding:6px}
-  .game-frame{height:calc(100dvh - 190px);min-height:min(500px,calc(100dvh - 110px));border-radius:16px}
+  .game-frame{height:calc(100dvh - 190px);min-height:min(500px,calc(100dvh - 110px));border-radius:var(--radius)}
   .game-float{display:flex;top:calc(12px + env(safe-area-inset-top,0px))}
   .play-shell.on-game .game-heading{display:none}
   .play-shell.on-game .game-frame-wrap{position:fixed;inset:0;z-index:10000;padding:0}
