@@ -26,3 +26,15 @@ export function buildPianpangRounds(items: any[], rng?: () => number, count?: nu
 export function bestKey(game: string): string
 export function historyKey(game: string): string
 export function summarize(answers: any[], rounds: any[]): any
+export const QUIZ_ZONES: { id: 'all' | 'mainline' | 'traditional'; label: string; note: string }[]
+export const QUIZ_DAILY_COUNT: number
+export const QUIZ_CHALLENGE_COUNT: number
+export const QUIZ_SECONDS: number
+export function seedFrom(text: unknown): number
+export function seededRng(seed: number | string): () => number
+export function quizPool(bank: any[], zone?: string): any[]
+export function selectDailyQuestions(bank: any[], zone: string, day: string, count?: number): any[]
+export function selectChallengeQuestions(bank: any[], zone: string, count?: number, rng?: () => number): any[]
+export function judgeQuizAnswer(question: any, choice: number): boolean
+export function summarizeQuiz(answers: any[], total: number): any
+export function quizVerdict(correct: number, total: number): { badge: string; title: string; text: string }

@@ -334,6 +334,99 @@ export function buildPianpangRounds(items, rng = Math.random, count = 8) {
   return rounds
 }
 
+/* ---------------- 知识擂台 ---------------- */
+export const QUIZ_ZONES = [
+  { id: 'all', label: '混合', note: '历史与传统文化一起考' },
+  { id: 'mainline', label: '历史长河', note: '成语典故、人物与历史事件' },
+  { id: 'traditional', label: '传统文化', note: '节日、诗词、器物与民俗' },
+]
+export const QUIZ_DAILY_COUNT = 5
+export const QUIZ_CHALLENGE_COUNT = 10
+export const QUIZ_SECONDS = 20
+
+export function seedFrom(text) {
+  let h = 2166136261
+  for (let i = 0; i < String(text).length; i++) h = Math.imul(h ^ String(text).charCodeAt(i), 16777619)
+  return h >>> 0
+}
+
+/** 可回放的种子随机数（Mulberry32）。 */
+export function seededRng(seed) {
+  let a = typeof seed === 'number' ? seed >>> 0 : seedFrom(seed)
+  return () => {
+    a = (a + 0x6D2B79F5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function quizPool(bank, zone = 'all') {
+  const list = Array.isArray(bank) ? bank : []
+  return zone === 'all' ? list : list.filter((q) => q && q.zone === zone)
+}
+
+function quizByStory(list, rng, count) {
+  const out = []
+  const seen = new Set()
+  for (const q of list) {
+    if (seen.has(q.storySlug)) continue
+    seen.add(q.storySlug)
+    out.push(q)
+    if (out.length >= count) return out
+  }
+  for (const q of list) {
+    if (out.length >= count) break
+    if (!out.includes(q)) out.push(q)
+  }
+  return out
+}
+
+/** 每日五题：同一天、同一分区题目与顺序固定，每道题尽量来自不同故事。 */
+export function selectDailyQuestions(bank, zone, day, count = QUIZ_DAILY_COUNT) {
+  const rng = seededRng(`quiz:${day}:${zone}`)
+  return quizByStory(shuffle(quizPool(bank, zone), rng), rng, count)
+}
+
+/** 十题挑战：随机抽题，同样优先覆盖不同故事。 */
+export function selectChallengeQuestions(bank, zone, count = QUIZ_CHALLENGE_COUNT, rng = Math.random) {
+  return quizByStory(shuffle(quizPool(bank, zone), rng), rng, count)
+}
+
+export function judgeQuizAnswer(question, choice) {
+  return Number.isInteger(choice) && choice === question.answerIndex
+}
+
+/** 结算：答对得基础分，连对越长加分越高（与其它文字游戏同一口径）。 */
+export function summarizeQuiz(answers, total) {
+  let score = 0, streak = 0, bestStreak = 0, correct = 0
+  const details = []
+  for (const a of answers) {
+    const ok = !!a.correct
+    let gain = 0
+    if (ok) {
+      gain = scoreGain(streak)
+      score += gain
+      streak++
+      bestStreak = Math.max(bestStreak, streak)
+      correct++
+    } else {
+      streak = 0
+    }
+    details.push({ ...a, gain })
+  }
+  return { score, correct, total, answered: answers.length, bestStreak, details }
+}
+
+export function quizVerdict(correct, total) {
+  const ratio = total ? correct / total : 0
+  if (ratio >= 0.9) return { badge: '擂主', title: '这一擂，你守住了', text: '几乎题题命中，故事里的细节都记得很牢。' }
+  if (ratio >= 0.7) return { badge: '高手', title: '台上站稳了', text: '大部分题目都答对，再读两篇原故事就更稳。' }
+  if (ratio >= 0.5) return { badge: '登台', title: '已经站上擂台', text: '一半以上的题答对了，错题背后都有故事可读。' }
+  if (ratio > 0) return { badge: '新秀', title: '先热身，再登台', text: '答对的先记住，答错的点开原故事看一眼。' }
+  return { badge: '初登台', title: '今天先认个门', text: '别急，把每题解析读完，再来一局就不一样了。' }
+}
+
 export function bestKey(game) { return `diuci-play:${game}:best` }
 export function historyKey(game) { return `diuci-play:${game}:history` }
 

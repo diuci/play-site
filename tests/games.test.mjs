@@ -24,9 +24,9 @@ test('快照数量与 manifest 一致', () => {
   assert.equal(xiehouyu.length, manifest.counts.xiehouyu)
   assert.equal(duilian.length, manifest.counts.duilian)
   assert.ok(feihua.length >= 1500)
-  assert.ok(chengyu.length >= 1000)
-  assert.ok(xiehouyu.length >= 1500)
-  assert.ok(duilian.length >= 500)
+  assert.ok(chengyu.length >= 150)
+  assert.ok(xiehouyu.length >= 1200)
+  assert.ok(duilian.length >= 120)
   assert.equal(jieju.length, manifest.counts.jieju)
   assert.equal(cuozi.length, manifest.counts.cuozi)
   assert.ok(jieju.length >= 300)
@@ -181,7 +181,7 @@ test('诗词接句与成语找错字：四选一唯一正确、答案可靠', ()
   }
 })
 
-test('前后端入口契约：七个静态页与大厅入口俱全', () => {
+test('前后端入口契约：八个静态页与大厅入口俱全，月冕与擂台指向独立站', () => {
   for (const [id, title] of [['feihua', '飞花令'], ['chengyu', '成语接龙'], ['xiehouyu', '歇后语配对'], ['duilian', '对联拼配'], ['chaizi', '拆字合体'], ['jieju', '诗词接句'], ['cuozi', '成语找错字'], ['pianpang', '偏旁拼字']]) {
     const html = fs.readFileSync(path.join(ROOT, id, 'index.html'), 'utf8')
     assert.ok(html.includes(`data-game="${id}"`), id)
@@ -190,8 +190,15 @@ test('前后端入口契约：七个静态页与大厅入口俱全', () => {
     assert.ok(seo.includes(`rel: '${id}/index.html'`) && seo.includes(`https://play.diuci.com/${id}/`), id)
   }
   const app = fs.readFileSync(path.join(ROOT, 'src/App.vue'), 'utf8')
-  for (const href of ['/lost-moon/', '/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/', '/jieju/', '/cuozi/', '/pianpang/']) assert.ok(app.includes(`href="${href}"`) || app.includes(`href: '${href}'`) || app.includes(`href: "${href}"`))
+  for (const href of ['/feihua/', '/chengyu/', '/xiehouyu/', '/duilian/', '/chaizi/', '/jieju/', '/cuozi/', '/pianpang/']) assert.ok(app.includes(`href: '${href}'`), href)
+  for (const href of ['https://moon.diuci.com/', 'https://leitai.diuci.com/']) assert.ok(app.includes(`href: '${href}'`), href)
   assert.ok(fs.readFileSync(path.join(ROOT, 'src/games/PlayGame.vue'), 'utf8').includes('localStorage'))
   const feihuaVue = fs.readFileSync(path.join(ROOT, 'src/games/FeihuaGame.vue'), 'utf8')
   assert.ok(feihuaVue.includes('localStorage') && feihuaVue.includes('dailyFeihuaChar') && feihuaVue.includes('data-feihua-input'))
+  assert.ok(!fs.existsSync(path.join(ROOT, 'src/games/QuizGame.vue')))
+  assert.ok(!fs.existsSync(path.join(ROOT, 'leitai/index.html')))
+  for (const [rel, target] of [['lost-moon/index.html', 'https://moon.diuci.com/'], ['leitai/index.html', 'https://leitai.diuci.com/']]) {
+    const redirect = fs.readFileSync(path.join(ROOT, 'public', rel), 'utf8')
+    assert.ok(redirect.includes(target) && redirect.includes('noindex'), rel)
+  }
 })

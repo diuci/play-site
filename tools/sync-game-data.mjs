@@ -1,4 +1,4 @@
-// tools/sync-game-data.mjs —— 从内容仓生成四款文字游戏的离线数据快照。
+// tools/sync-game-data.mjs —— 从内容仓生成游戏乐园的离线数据快照（含知识擂台题库）。
 // 用法：node tools/sync-game-data.mjs / --check / --selftest
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -20,6 +20,7 @@ const SOURCES = {
   xiehouyu: resolve(K12, 'data/xiehouyu.json'),
   duilian: resolve(K12, 'data/duilian.json'),
   zibian: resolve(K12, 'data/zibian.json'),
+  gushi: resolve(K12, 'data/gushi.json'),
   riddles: resolve(WORKSPACE, 'chinese-character-riddle/data/riddles.json'),
 }
 
@@ -49,11 +50,11 @@ export function buildFeihuaLines() {
 }
 
 export function buildChengyu() {
-  const items = rj(SOURCES.chengyu).items || []
+  const items = (rj(SOURCES.chengyu).items || []).filter((x) => (!x.status || x.status === 'published') && /^[\u4e00-\u9fff]{4,8}$/.test(x.word))
   return items.map((x) => ({ id: x.id, word: x.word, pinyin: x.pinyin || '', source: x.source || '', usage: x.usage || '', story: x.story || '' }))
 }
 export function buildXiehouyu() {
-  const items = rj(SOURCES.xiehouyu).items || []
+  const items = (rj(SOURCES.xiehouyu).items || []).filter((x) => !x.status || x.status === 'published')
   return items.map((x) => ({ id: x.id, riddle: x.riddle, answer: x.answer, full: x.full || `${x.riddle}——${x.answer}`, category: x.category || '', note: x.note || '' }))
 }
 export function buildDuilian() {
@@ -178,6 +179,43 @@ const PIANPANG_SOURCE = [
   ['亻立', '位', '左右', '人站立之处，即其位置'], ['亻主', '住', '左右', '人止于屋，居住停留'],
   ['亻本', '体', '左右', '人身以本为要，身体发肤'], ['亻半', '伴', '左右', '人分一半，结伴同行'],
   ['亻火', '伙', '左右', '人聚生火，伙伴成群'],
+  ['氵去', '法', '左右', '水旁一个去，规矩记心里'],
+  ['口鸟', '鸣', '左右', '小鸟张口叫，一声清亮'],
+  ['木目', '相', '左右', '木旁一只眼，细细来端相'],
+  ['木对', '树', '左右', '木旁一个对，绿树立路旁'],
+  ['木公', '松', '左右', '木旁加个公，松树四季青'],
+  ['木白', '柏', '左右', '木旁加个白，柏树不怕寒'],
+  ['木每', '梅', '左右', '木旁加个每，梅花冬天开'],
+  ['艹平', '苹', '上下', '草字头，下面平，苹果红彤彤'],
+  ['日生', '星', '上下', '日下生一字，夜空亮晶晶'],
+  ['日辰', '晨', '上下', '日头升到辰时，清早好晨光'],
+  ['白水', '泉', '上下', '白水从山间流出，便是泉'],
+  ['子小', '孙', '左右', '子旁一个小，孙子年纪小'],
+  ['宀元', '完', '上下', '宝盖头下有个元，事情做完了'],
+  ['宀寸', '守', '上下', '宝盖头下一把寸，守住不离开'],
+  ['宀火', '灾', '上下', '宝盖头下起火苗，小心防灾'],
+  ['广木', '床', '半包围', '广字头，木字底，夜里安床睡'],
+  ['广大', '庆', '半包围', '广字头下一个大，欢欢喜喜庆贺'],
+  ['扌召', '招', '左右', '伸手指一招，朋友快过来'],
+  ['扌是', '提', '左右', '用手提起来，东西离地面'],
+  ['纟工', '红', '左右', '绞丝旁，加个工，红领巾飘胸前'],
+  ['纟氏', '纸', '左右', '绞丝旁，加个氏，薄薄一张纸'],
+  ['讠成', '诚', '左右', '言字旁，加个成，说话要真诚'],
+  ['讠井', '讲', '左右', '言字旁，加个井，条理要讲清'],
+  ['足包', '跑', '左右', '足字旁，加个包，迈开两脚跑'],
+  ['足兆', '跳', '左右', '足字旁，加个兆，一蹦三尺高'],
+  ['走召', '超', '半包围', '走字底，加个召，快步超过去'],
+  ['雨包', '雹', '上下', '雨字头，下边包，冰粒噼啪落'],
+  ['米分', '粉', '左右', '米字旁，加个分，细细磨成粉'],
+  ['米良', '粮', '左右', '米字旁，加个良，粒粒好粮食'],
+  ['竹毛', '笔', '上下', '竹字头，下边毛，毛笔手中摇'],
+  ['门才', '闭', '半包围', '门字框，里边才，把门闭起来'],
+  ['田土', '里', '上下', '田字上面土，村里和邻里'],
+  ['土里', '埋', '左右', '提土旁，加个里，种子埋土里'],
+  ['土成', '城', '左右', '提土旁，加个成，高墙围成城'],
+  ['目艮', '眼', '左右', '目字旁，加个艮，眼睛亮晶晶'],
+  ['目丁', '盯', '左右', '目字旁，加个丁，眼睛盯得紧'],
+  ['口昌', '唱', '左右', '口字旁，加个昌，张口把歌唱'],
 ]
 export function buildPianpang() {
   return PIANPANG_SOURCE.map(([parts, answer, kind, hint], i) => ({
@@ -190,6 +228,46 @@ export function buildPianpang() {
   }))
 }
 
+/** 知识擂台：从故事馆主线与传统文化故事取题，世界通识不进入默认题库。 */
+export function buildQuiz() {
+  const source = rj(SOURCES.gushi)
+  const out = []
+  const seenStems = new Set()
+  for (const story of source.stories || []) {
+    if (!['mainline', 'traditional'].includes(story.zone)) continue
+    const quiz = Array.isArray(story.quiz) ? story.quiz : []
+    for (let i = 0; i < quiz.length; i++) {
+      const raw = quiz[i] || {}
+      const stem = String(raw.q ?? '').trim()
+      const options = Array.isArray(raw.options) ? raw.options.map((o) => String(o ?? '').trim()).filter(Boolean) : []
+      const answer = raw.answer
+      const explanation = String(raw.explain ?? '').trim()
+      if (!stem || stem.length > 70) continue
+      if (options.length < 2 || options.length > 4 || new Set(options).size !== options.length) continue
+      if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) continue
+      if (!explanation) continue
+      const norm = stem.replace(/[\s，。！？、：；,.!?:;'"“”‘’]/g, '')
+      if (seenStems.has(norm)) continue
+      seenStems.add(norm)
+      const topic = Array.isArray(story.topics) && story.topics.length ? String(story.topics[0]) : ''
+      out.push({
+        id: `q_${story.slug}_${i + 1}`,
+        stem,
+        options,
+        answerIndex: answer,
+        explanation,
+        storySlug: story.slug,
+        storyTitle: story.title,
+        zone: story.zone,
+        category: topic || (story.zone === 'mainline' ? '历史故事' : '传统文化'),
+        era: story.eraLabel || story.era || '',
+        sourceUrl: `https://ciju.diuci.com/gushi/${story.slug}/`,
+      })
+    }
+  }
+  return out.sort((a, b) => a.id.localeCompare(b.id))
+}
+
 export function buildSnapshots() {
   const feihua = buildFeihuaLines()
   const chengyu = buildChengyu()
@@ -199,13 +277,14 @@ export function buildSnapshots() {
   const jieju = buildJieju()
   const cuozi = buildCuozi()
   const pianpang = buildPianpang()
+  const entries = { feihua, chengyu, xiehouyu, duilian, chaizi, jieju, cuozi, pianpang }
   const manifest = {
-    version: 2,
+    version: 4,
     poemsExcluded: [...EXCLUDED],
-    counts: { feihua: feihua.length, chengyu: chengyu.length, xiehouyu: xiehouyu.length, duilian: duilian.length, chaizi: chaizi.length, jieju: jieju.length, cuozi: cuozi.length, pianpang: pianpang.length },
-    sha256: Object.fromEntries([['feihua', feihua], ['chengyu', chengyu], ['xiehouyu', xiehouyu], ['duilian', duilian], ['chaizi', chaizi], ['jieju', jieju], ['cuozi', cuozi], ['pianpang', pianpang]].map(([k, v]) => [k, createHash('sha256').update(JSON.stringify(v)).digest('hex')])),
+    counts: Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, v.length])),
+    sha256: Object.fromEntries(Object.entries(entries).map(([k, v]) => [k, createHash('sha256').update(JSON.stringify(v)).digest('hex')])),
   }
-  return { feihua, chengyu, xiehouyu, duilian, chaizi, jieju, cuozi, pianpang, manifest }
+  return { ...entries, manifest }
 }
 
 function problemsOf(snap) {
@@ -213,7 +292,7 @@ function problemsOf(snap) {
   if (snap.feihua.length < 300) p.push('飞花令诗句不足 300 句：' + snap.feihua.length)
   if (new Set(snap.feihua.map((x) => han(x.t))).size !== snap.feihua.length) p.push('飞花令诗句有重复')
   if (snap.feihua.some((x) => han(x.t).replace(x.t, '') !== '')) p.push('飞花令诗句含非汉字')
-  if (snap.chengyu.length < 500) p.push('成语不足 500 条：' + snap.chengyu.length)
+  if (snap.chengyu.length < 150) p.push('审校合格成语不足 150 条：' + snap.chengyu.length)
   if (snap.chengyu.some((x) => !/^[\u4e00-\u9fff]{4,8}$/.test(x.word))) p.push('成语条目不是 4–8 字汉字')
   if (snap.xiehouyu.length < 500) p.push('歇后语不足 500 条：' + snap.xiehouyu.length)
   if (new Set(snap.xiehouyu.map((x) => x.full)).size !== snap.xiehouyu.length) p.push('歇后语有重复')

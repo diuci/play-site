@@ -6,20 +6,15 @@ import { renderFooter, renderHeader, renderTabBar } from '../vendor/diuci-core/r
 import { THEME_BOOTSTRAP } from '../vendor/diuci-core/runtime/theme.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const counts = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/games/manifest.json'), 'utf8')).counts
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/games/manifest.json'), 'utf8'))
+const counts = manifest.counts
 const fmt = n => Number(n).toLocaleString('en-US')
 const pages = [
   {
     rel: 'index.html', title: '游戏乐园 · 玩中文，也玩得认真 | 丢词夺理',
-    description: '丢词夺理游戏乐园：九款中文小游戏——遗失月冕甲骨突围、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字，点开就玩，不用注册。',
+    description: '丢词夺理游戏乐园：8 款点开就玩的中文小游戏——飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字；另有遗失月冕（moon.diuci.com）与知识擂台（leitai.diuci.com）两个独立游戏站，不用注册。',
     canonical: 'https://play.diuci.com/', schemaType: 'WebPage',
-    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>游戏乐园</h1><p>玩中文，也玩得认真。九款小游戏点开就玩：遗失月冕、飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字。</p><section><h2>遗失月冕：甲骨突围</h2><p>从少笔画启字打到复杂古篆，Boss 击破后可选择字义穿透、甲骨回响、铭文速写等强化。</p><a href="/lost-moon/">开始游戏</a></section><section><h2>文字小游戏</h2><ul><li><a href="/feihua/">飞花令</a>：每日令字，60 秒写出含令字的诗句。</li><li><a href="/chengyu/">成语接龙</a>：同字或同音首尾相衔。</li><li><a href="/xiehouyu/">歇后语配对</a>：四选一，前句配后句。</li><li><a href="/duilian/">对联拼配</a>：为上联挑出原配下联。</li><li><a href="/chaizi/">拆字合体</a>：看拆字增损，四选一猜谜底。</li><li><a href="/jieju/">诗词接句</a>：给上句，四选一补出原配下句。</li><li><a href="/cuozi/">成语找错字</a>：四选一，挑出没有错别字的成语。</li><li><a href="/pianpang/">偏旁拼字</a>：看部件合体，四选一选出正确整字。</li></ul></section></section></main>'
-  },
-  {
-    rel: 'lost-moon/index.html', title: '遗失月冕：甲骨突围 | 丢词夺理游戏乐园',
-    description: '发射甲骨字弹，守住月冕庭院。字弹随战局从少笔画字进阶为复杂甲骨文，并可选择字形、字义相关的永久强化。',
-    canonical: 'https://play.diuci.com/lost-moon/', schemaType: 'Game',
-    body: '<style>.moon-embed{padding:0!important}.moon-embed .seo-shell{padding:0!important}.moon-embed .seo-shell>h1,.moon-embed .seo-shell>p,.moon-embed .seo-shell>section{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.moon-embed iframe{display:block;width:100vw;height:calc(100dvh - 96px);min-height:min(560px,calc(100dvh - 96px));border:0;border-radius:0;background:#0b0810}@media(max-width:768px),(max-height:520px){.moon-embed iframe{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;z-index:10000}}</style><main id="main-content" tabindex="-1" class="dc-page-in moon-embed"><section class="seo-shell"><h1>遗失月冕：甲骨突围</h1><p>发射甲骨字弹，守住月冕庭院。字越复杂，火力越强。</p><section><h2>玩法</h2><p>鼠标移动、左键发射、右键闪现、空格释放雷纹炸弹；移动端可使用虚拟摇杆与字弹按钮。</p></section><iframe src="/games/lost-moon/game.html" title="遗失月冕：甲骨突围"></iframe></section></main>'
+    body: '<main id="main-content" tabindex="-1" class="dc-page-in"><section class="seo-shell"><h1>游戏乐园</h1><p>8 款小游戏 + 2 个独立游戏站，点开就玩，不用注册：飞花令、成语接龙、歇后语配对、对联拼配、拆字合体、诗词接句、成语找错字、偏旁拼字。</p><section><h2>独立游戏站</h2><ul><li><a href="https://moon.diuci.com/">遗失月冕：甲骨突围</a>：发射甲骨字弹，守住月冕庭院。</li><li><a href="https://leitai.diuci.com/">知识擂台</a>：故事馆历史与传统文化 1,070 题，每日五题或十题挑战，答后看解析与原故事。</li></ul></section><section><h2>小游戏</h2><ul><li><a href="/feihua/">飞花令</a>：每日令字，60 秒写出含令字的诗句。</li><li><a href="/chengyu/">成语接龙</a>：同字或同音首尾相衔。</li><li><a href="/xiehouyu/">歇后语配对</a>：四选一，前句配后句。</li><li><a href="/duilian/">对联拼配</a>：为上联挑出原配下联。</li><li><a href="/chaizi/">拆字合体</a>：看拆字增损，四选一猜谜底。</li><li><a href="/jieju/">诗词接句</a>：给上句，四选一补出原配下句。</li><li><a href="/cuozi/">成语找错字</a>：四选一，挑出没有错别字的成语。</li><li><a href="/pianpang/">偏旁拼字</a>：看部件合体，四选一选出正确整字。</li></ul></section></section></main>'
   },
   {
     rel: 'feihua/index.html', title: '飞花令 · 限时寻诗 | 丢词夺理游戏乐园',
@@ -97,7 +92,7 @@ function check() {
     for (const base of [ROOT, path.join(ROOT, 'dist')]) {
       const html = fs.readFileSync(path.join(base, page.rel), 'utf8')
       for (const needle of [`<title>${page.title}</title>`, `rel="canonical" href="${page.canonical}"`, 'property="og:title"', 'application/ld+json', 'dc-nav-links', 'dc-foot', 'dc-tabbar']) if (!html.includes(needle)) problems.push(`${base}/${page.rel} 缺少 ${needle}`)
-      if (/https:\/\/(moon|ink)\.diuci\.com/.test(html)) problems.push(`${base}/${page.rel} 仍引用旧站`)
+      if (/https:\/\/(ink)\.diuci\.com|\/lost-moon\/"|\/leitai\/"/.test(html)) problems.push(`${base}/${page.rel} 仍引用旧入口`)
     }
   }
   for (const rel of ['robots.txt', 'sitemap.xml']) {
@@ -106,7 +101,7 @@ function check() {
     else if (fs.readFileSync(source, 'utf8') !== fs.readFileSync(built, 'utf8')) problems.push(rel + ' 源码与产物不一致')
   }
   if (problems.length) throw new Error(problems.join('\n'))
-  console.log('[ok] Play SEO：首页、月冕与八款游戏页、meta/JSON-LD、robots、sitemap 全部通过')
+  console.log('[ok] Play SEO：首页与八款小游戏页、meta/JSON-LD、robots、sitemap 全部通过')
 }
 if (process.argv.includes('--check')) {
   try { check() } catch (error) { console.error('[check-seo] ' + error.message); process.exitCode = 1 }

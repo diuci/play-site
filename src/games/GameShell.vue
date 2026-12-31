@@ -27,7 +27,7 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     seal: '龙',
     lead: '上一成语的尾字，接下一成语的首字；同字优先，同音（不计声调）也算接上。八步连成一条龙。',
     rules: ['每局 8 步，从一条有后续的成语出发；', '四个选项里只有一个能接上，接法分「同字」与「同音」；', '每题都附出处与用法，错了也能顺手记一个成语；', '键盘按 1–4 作答，Enter 下一题。'],
-    used: '积累馆 1000 个成语典故（含释义、出处与用法）与故事馆',
+    used: '积累馆审校成语典故（含出处、故事与用法）与故事馆',
     links: [{ label: `积累馆 · 成语典故 ${manifest.counts.chengyu}`, href: 'https://ciju.diuci.com/chengyu/' }, { label: '积累馆 · 故事馆', href: 'https://ciju.diuci.com/gushi/' }, { label: '学语文 · 字词辨析', href: 'https://k12.diuci.com/zibian/' }, { label: '名言警句', href: 'https://ciju.diuci.com/mingyan/' }],
     tone: 'celadon',
   },
@@ -37,7 +37,7 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     seal: '歇',
     lead: '前半句是引子，后半句才是真意。四选一，把「泰山顶上散步」配上「没奔头」。',
     rules: ['每局 8 题，每题给出前半句与四个后半句；', '选出正确搭配，立刻看整句与用法提示；', '答对 +10 分，连击加成，答题用时越短越从容；', '键盘按 1–4 作答，Enter 下一题。'],
-    used: '积累馆 1500 条歇后语',
+    used: '积累馆 1,400 多条适龄歇后语',
     links: [{ label: '积累馆 · 歇后语大全', href: 'https://ciju.diuci.com/xiehouyu/' }, { label: '名言警句', href: 'https://ciju.diuci.com/mingyan/' }, { label: '对联库', href: 'https://ciju.diuci.com/duilian/' }],
     tone: 'gold',
   },
@@ -47,7 +47,7 @@ const meta: Record<GameId, { kicker: string; title: string; seal: string; lead: 
     seal: '联',
     lead: '上联已挂，下联待配。看字数、看对仗、看意境，从四副下联里挑出原配。',
     rules: ['每局 8 题，四个干扰项尽量与正确下联字数相近；', '选出下联后，展示出处与对仗提示；', '答对 +10 分，连击加成；', '键盘按 1–4 作答，Enter 下一题。'],
-    used: '积累馆 500 副对联 + 学语文声律启蒙',
+    used: '积累馆精选名联与原创对联 + 学语文声律启蒙',
     links: [{ label: '积累馆 · 对联库', href: 'https://ciju.diuci.com/duilian/' }, { label: '学语文 · 声律启蒙', href: 'https://k12.diuci.com/shenglv/' }, { label: '名句主题', href: 'https://k12.diuci.com/mingju' }],
     tone: 'ink',
   },
@@ -105,11 +105,10 @@ const m = computed(() => meta[props.game])
           <div class="game-title-row">
             <span class="game-seal" aria-hidden="true">{{ m.seal }}</span>
             <div>
-              <span class="play-kicker">{{ m.kicker }}</span>
               <h1>{{ m.title }}</h1>
+              <p class="game-lead">{{ m.lead }}</p>
             </div>
           </div>
-          <p class="game-lead">{{ m.lead }}</p>
         </div>
       </header>
 
